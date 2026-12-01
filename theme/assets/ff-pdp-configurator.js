@@ -522,6 +522,7 @@
     var flow = qs(root, '[data-ff-flow]');
     var proPanel = qs(root, '[data-ff-pro-panel]');
     var customPanel = qs(root, '[data-ff-custom-panel]');
+    var certifiedPanel = qs(root, '[data-ff-certified-panel]');
     var vehicleDisplay = qs(root, '[data-ff-vehicle-display]');
     var vehicleForm = qs(root, '[data-ff-vehicle-form]');
     var vehicleLabel = qs(root, '[data-ff-vehicle-label]');
@@ -814,6 +815,16 @@
           prop.rearSpec.disabled = !rearSpec;
         }
         if (prop.layout) prop.layout.disabled = true;
+      } else if (state.path === 'certified') {
+        // Fortune Certified Specs (F-359): fixed 18x10.5 ET22 squared for BMW E9X M3.
+        if (prop.buildPath) prop.buildPath.value = 'Fortune Certified Specs';
+        if (prop.method) prop.method.value = 'Fortune Certified';
+        if (prop.layout) { prop.layout.value = 'Square'; prop.layout.disabled = false; }
+        if (prop.wheelSize) prop.wheelSize.value = '18" x 10.5 ET22 - Square (certified, BMW E9X M3)';
+        if (prop.frontDiam) prop.frontDiam.value = '18"';
+        if (prop.rearDiam) prop.rearDiam.value = '18"';
+        if (prop.frontSpec) { prop.frontSpec.value = '18" x 10.5 ET22'; prop.frontSpec.disabled = false; }
+        if (prop.rearSpec) { prop.rearSpec.value = '18" x 10.5 ET22'; prop.rearSpec.disabled = false; }
       } else {
         if (prop.buildPath) prop.buildPath.value = '';
         if (prop.method) prop.method.value = '';
@@ -986,6 +997,7 @@
       if (flow) flow.hidden = false;
       if (proPanel) proPanel.hidden = path !== 'pro';
       if (customPanel) customPanel.hidden = path !== 'custom';
+      if (certifiedPanel) certifiedPanel.hidden = path !== 'certified';
 
       qsa(root, '[data-ff-path]').forEach(function (btn) {
         btn.classList.toggle('is-active', btn.getAttribute('data-ff-path') === path);
