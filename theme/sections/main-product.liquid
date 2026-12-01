@@ -1,6 +1,8 @@
 {{ 'component-product.css' | asset_url | stylesheet_tag }}
 {{ 'component-review.css' | asset_url | stylesheet_tag }}
 {{ 'component-price.css' | asset_url | stylesheet_tag }}
+{{ 'ff-fullset-price.css' | asset_url | stylesheet_tag }}
+{{ 'ff-pdp-configurator.css' | asset_url | stylesheet_tag }}
 {{ 'component-badge.css' | asset_url | stylesheet_tag }}
 {{ 'component-rte.css' | asset_url | stylesheet_tag }}
 {{ 'component-product-form.css' | asset_url | stylesheet_tag }}
@@ -709,6 +711,8 @@
                                                 use_variant: true,
                                                 price_class: 'price--large'
                                             -%}
+                                            {%- render 'ff-pdp-confidence', product: product -%}
+                                            {%- render 'ff-pdp-configurator', product: product, section: section -%}
                                         </div>
                                     {%- when 'promotion' -%}
                                         {%- liquid
@@ -4290,5 +4294,26 @@
     }]
 }
 {% endschema %}
+
+{%- liquid
+  assign ff_is_fullset_priced = false
+  if product != blank
+    unless product.tags contains 'FEATURED-SPEC'
+      assign ff_tags_up = product.tags | join: ',' | upcase
+      assign ff_type_up = product.type | upcase
+      assign ff_handle_up = product.handle | upcase
+      unless ff_tags_up contains 'BEADLOCK' or ff_handle_up contains 'BEADLOCK' or ff_type_up contains 'BEADLOCK'
+        if ff_tags_up contains 'MONOBLOCK' or ff_type_up contains 'MONOBLOCK' or ff_handle_up contains 'MONOBLOCK'
+          assign ff_is_fullset_priced = true
+        elsif ff_tags_up contains 'TWO PIECE' or ff_tags_up contains 'TWO-PIECE' or ff_tags_up contains '2-PIECE' or ff_tags_up contains '2 PIECE' or ff_type_up contains 'TWO' or ff_handle_up contains 'TWO-PIECE'
+          assign ff_is_fullset_priced = true
+        endif
+      endunless
+    endunless
+  endif
+-%}
+{%- if ff_is_fullset_priced -%}
+  <script src="{{ 'ff-pdp-configurator.js' | asset_url }}" defer></script>
+{%- endif -%}
 
 <!-- bcpo done -->
