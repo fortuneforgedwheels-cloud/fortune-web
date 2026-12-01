@@ -63,6 +63,41 @@
     'Satin Gunmetal',
     'Gloss white',
   ];
+  // Monoblock / two-piece chrome finishes: +$220 per wheel via chrome-finish-surcharge-mono
+  // (full set qty 1 → 4 wheels = $880). Beadlock FACE/RING Chrome stays on the $250 addon.
+  var MONO_CHROME_PER_WHEEL = 220;
+  var MONO_CHROME_SET = MONO_CHROME_PER_WHEEL * 4;
+
+  function isChromeFinishName(name) {
+    return /\bchrome\b/i.test(
+      String(name || '')
+        .replace(/\s*\(\+\$?\d+.*?\)\s*$/i, '')
+        .trim()
+    );
+  }
+
+  function finishOptionLabel(name) {
+    var clean = String(name || '')
+      .replace(/\s*\(\+\$?\d+.*?\)\s*$/i, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!clean) return '';
+    return isChromeFinishName(clean) ? clean + ' (+$' + MONO_CHROME_PER_WHEEL + '/wheel)' : clean;
+  }
+
+  function withFinishLabels(items) {
+    return (items || []).map(function (item) {
+      if (typeof item === 'string') {
+        return { value: item, label: finishOptionLabel(item) };
+      }
+      var value = item && item.value != null ? item.value : item && item.label;
+      var clean = String(value || '')
+        .replace(/\s*\(\+\$?\d+.*?\)\s*$/i, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      return { value: clean, label: finishOptionLabel(clean) };
+    });
+  }
 
   function qs(root, sel) {
     return root.querySelector(sel);
@@ -946,8 +981,8 @@
             return { value: f, label: f };
           });
         }
-        if (faces.length && faceFinishSel) fillSelect(faceFinishSel, faces, 'Select face finish');
-        if (lips.length && lipFinishSel) fillSelect(lipFinishSel, lips, 'Select lip finish');
+        if (faces.length && faceFinishSel) fillSelect(faceFinishSel, withFinishLabels(faces), 'Select face finish');
+        if (lips.length && lipFinishSel) fillSelect(lipFinishSel, withFinishLabels(lips), 'Select lip finish');
         // Hardware is a BCPO text field — keep existing Silver/Black/Hidden options
         if (caps.length && centerCapSel) fillSelect(centerCapSel, caps, 'Select center cap');
         // Wait for face + lip + center cap before locking
@@ -956,12 +991,13 @@
         var colors = usableBcpoOptions(opts.color);
         if (!colors.length) colors = valuesFromBcpoTitle('COLOR');
         if (!colors.length) colors = valuesFromBcpoTitle('FINISH');
-        if (colors.length && finishSel) fillSelect(finishSel, colors, 'Select finish');
+        if (colors.length && finishSel) fillSelect(finishSel, withFinishLabels(colors), 'Select finish');
         if (caps.length && centerCapSel) fillSelect(centerCapSel, caps, 'Select center cap');
         // Require both finish and center cap so neither selector stays empty
         if (colors.length && caps.length) finishPopulated = true;
       }
       syncFinishToNative();
+      updateChromePriceDisplay();
     }
 
     function syncFinishToNative() {
@@ -1095,9 +1131,76 @@
       }
     );
 
+    function money(cents) {
+      try {
+        return (cents / 100).toLocaleString(undefined, { style: 'currency', currency: (window.Shopify && Shopify.currency && Shopify.currency.active) || 'USD' });
+      } catch (e) {
+        return '$' + (cents / 100).toFixed(2);
+      }
+    }
+
+    function basePriceCents() {
+      var el = document.querySelector('.productView-price .price-item--regular, .ff-fullset-price__amount .price-item, .productView-price .money');
+      if (el && el.getAttribute('data-ff-base-cents')) return parseInt(el.getAttribute('data-ff-base-cents'), 10);
+      var raw = el ? String(el.textContent || '').replace(/[^0-9.]/g, '') : '';
+      var dollars = parseFloat(raw);
+      var cents = Number.isFinite(dollars) ? Math.round(dollars * 100) : 0;
+      if (el && cents > 0) el.setAttribute('data-ff-base-cents', String(cents));
+      return cents;
+    }
+
+    function selectedChromeFinish() {
+      if (isTwoPiece) {
+        return (
+          isChromeFinishName((faceFinishSel && faceFinishSel.value) || '') ||
+          isChromeFinishName((lipFinishSel && lipFinishSel.value) || '')
+        );
+      }
+      return isChromeFinishName((finishSel && finishSel.value) || '');
+    }
+
+    function updateChromePriceDisplay() {
+      var hasChrome = selectedChromeFinish();
+      var surcharge = hasChrome ? MONO_CHROME_SET : 0;
+      var base = basePriceCents();
+      var total = base > 0 ? base + surcharge * 100 : 0;
+
+      var note = qs(root, '[data-ff-chrome-surcharge-note]');
+      if (!note) {
+        var finishPanel = qs(root, '[data-ff-finish-panel]');
+        if (finishPanel) {
+          note = document.createElement('p');
+          note.className = 'ff-pdp-config__helper ff-pdp-config__chrome-note';
+          note.setAttribute('data-ff-chrome-surcharge-note', '');
+          finishPanel.appendChild(note);
+        }
+      }
+      if (note) {
+        if (hasChrome) {
+          note.hidden = false;
+          note.textContent =
+            'Chrome finish surcharge: +$' +
+            MONO_CHROME_PER_WHEEL +
+            '/wheel × 4 = $' +
+            MONO_CHROME_SET +
+            ' (added at checkout).';
+        } else {
+          note.hidden = true;
+          note.textContent = '';
+        }
+      }
+
+      if (total > 0) {
+        qsa(document, '.addtocart-price, .productView-buttons .money, [name="add"] .money').forEach(function (el) {
+          el.textContent = money(total);
+        });
+      }
+    }
+
     function onFinishChange() {
       if (finishError) finishError.hidden = true;
       syncFinishToNative();
+      updateChromePriceDisplay();
     }
     if (finishSel) finishSel.addEventListener('change', onFinishChange);
     if (faceFinishSel) faceFinishSel.addEventListener('change', onFinishChange);
