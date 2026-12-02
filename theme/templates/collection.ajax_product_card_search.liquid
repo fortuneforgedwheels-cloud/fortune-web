@@ -15,6 +15,7 @@
 {%- endfor -%}
 
 {%- for product in collections[collection.handle].products limit: limit -%}
+  {%- if product.tags contains 'ff-hide-catalog' or product.handle contains 'chrome-finish-surcharge' -%}{%- continue -%}{%- endif -%}
     <div class="product">
         {%- if settings.search_product_style == 'default' -%}
             {% render 'product-card',

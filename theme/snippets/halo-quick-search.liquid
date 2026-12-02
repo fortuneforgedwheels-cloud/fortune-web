@@ -61,6 +61,7 @@
 								<div class="halo-block">
 									<div class="products-grid custom-scrollbar-x column-{{ settings.search_product_per_row }}">
 										{%- for product in collections[collection].products limit: limit -%}
+										  {%- if product.tags contains 'ff-hide-catalog' or product.handle contains 'chrome-finish-surcharge' -%}{%- continue -%}{%- endif -%}
 											<div class="product">
 												{%- if settings.search_product_style == 'default' -%}
 													{% render 'product-card-loading',

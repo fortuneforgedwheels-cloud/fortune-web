@@ -102,7 +102,7 @@
             assign has_full = true
           endif
           assign has_bead = false
-          if b.beadlock_spec != blank
+          if b.beadlock_spec != blank and beadlock_design_product != blank
             assign has_bead = true
           endif
           assign fallback_link = section.settings.quote_link | default: '/#order'
@@ -319,7 +319,7 @@
                       {%- if b.beadlock_note != blank -%}
                         <p class="ff-fan__note">{{ b.beadlock_note | escape }}</p>
                       {%- endif -%}
-                      {%- assign bead_design = beadlock_design_product | default: design_default_product -%}
+                      {%- assign bead_design = beadlock_design_product -%}
                       {%- if bead_design != blank -%}
                         <div class="ff-fan__designs" data-ff-fan-designs="bead">
                           <button
@@ -724,13 +724,13 @@
           "type": "product",
           "id": "beadlock_design",
           "label": "Beadlock design",
-          "info": "Falls back to the default design above if left blank."
+          "info": "Required for the beadlock rear pair option to appear. Pick a real beadlock wheel product; leave blank for non-beadlock vehicles."
         },
         {
           "type": "text",
           "id": "beadlock_spec",
           "label": "Beadlock rear size / offset",
-          "info": "Leave blank if this vehicle doesn't offer a beadlock option.",
+          "info": "Only shown when a Beadlock design product is also selected.",
           "placeholder": "e.g. 20x11 ET15"
         },
         {
