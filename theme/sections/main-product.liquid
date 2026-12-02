@@ -1539,6 +1539,10 @@
     <script src="{{ 'modal.js' | asset_url }}" defer></script>
 {%- endif -%}
 
+{%- comment -%} FF: PDP decor process steps + "more from this series" rail. Remove these two renders to reverse. {%- endcomment -%}
+{% render 'ff-order-steps' %}
+{% render 'ff-series-rail', product: product %}
+
 {% render 'schema',
     product: product
 %}
