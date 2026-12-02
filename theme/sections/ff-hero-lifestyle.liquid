@@ -276,7 +276,16 @@
   </script>
 {%- endif -%}
 
-{% render 'ff-shop-by-vehicle-bar' %}
+{%- comment -%} FF: shop-by-vehicle bar replaced by contact bar per owner. To restore, render 'ff-shop-by-vehicle-bar'. {%- endcomment -%}
+{% render 'ff-hero-contact-bar',
+  show: section.settings.show_contact_bar,
+  email: section.settings.contact_email,
+  phone: section.settings.contact_phone,
+  phone_href: section.settings.contact_phone_href,
+  hours: section.settings.contact_hours,
+  button_label: section.settings.contact_button_label,
+  button_link: section.settings.contact_button_link
+%}
 
 {% schema %}
 {
@@ -289,6 +298,52 @@
       "id": "show_hero",
       "label": "Show hero",
       "default": true
+    },
+    {
+      "type": "header",
+      "content": "Contact bar (under hero)"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_contact_bar",
+      "label": "Show contact bar",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "contact_email",
+      "label": "Email",
+      "default": "support@fortuneforgedwheels.com"
+    },
+    {
+      "type": "text",
+      "id": "contact_hours",
+      "label": "Hours",
+      "default": "Mon–Fri 9 a.m.–5 p.m. PST"
+    },
+    {
+      "type": "text",
+      "id": "contact_phone",
+      "label": "Phone (display)",
+      "default": "+1.760.998.8686"
+    },
+    {
+      "type": "text",
+      "id": "contact_phone_href",
+      "label": "Phone (dial link, digits only)",
+      "default": "+17609988686"
+    },
+    {
+      "type": "text",
+      "id": "contact_button_label",
+      "label": "Button label",
+      "default": "Browse Collection"
+    },
+    {
+      "type": "url",
+      "id": "contact_button_link",
+      "label": "Button link",
+      "info": "Defaults to the Wheel Collection page (/pages/wheel-collection)."
     },
     {
       "type": "range",
