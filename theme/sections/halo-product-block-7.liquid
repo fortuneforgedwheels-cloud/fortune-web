@@ -72,6 +72,7 @@
                     data-item-arrows="{{ arrows }}"
                 >
                     {%- for product in collections[collection].products limit: limit -%}
+                      {%- if product.tags contains 'ff-hide-catalog' or product.handle contains 'chrome-finish-surcharge' -%}{%- continue -%}{%- endif -%}
                         <div class="product">
                             {% render 'product-card-loading',
                                 product_card_product: product,

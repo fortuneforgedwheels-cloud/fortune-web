@@ -420,6 +420,7 @@
                                             data-item-to-show = "{{ product_per_row }}"
                                         >
                                             {%- for product in collections[product_collection].products limit:product_limit -%}
+                                              {%- if product.tags contains 'ff-hide-catalog' or product.handle contains 'chrome-finish-surcharge' -%}{%- continue -%}{%- endif -%}
                                                 <div class="product">
                                                     {% render 'product-card-custom',
                                                         product_card_product: product

@@ -167,6 +167,7 @@
     			<div class="tab-content active" data-product-TabContent id="product-tab-all-{{ section.id }}">
                     <div class="products-content products-grid column-{{ column }} col-{{ col }} shuffle-container" data-products-to-show="{{ limit }}">
                         {%- for product in collections[collection].products limit: limit -%}
+                          {%- if product.tags contains 'ff-hide-catalog' or product.handle contains 'chrome-finish-surcharge' -%}{%- continue -%}{%- endif -%}
                             <div class="product" data-tag="{{ listTag }}">
                                 {% render 'product-card-loading',
                                     product_card_product: product,

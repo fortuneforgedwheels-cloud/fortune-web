@@ -1,6 +1,8 @@
 {{ 'component-product.css' | asset_url | stylesheet_tag }}
 {{ 'component-review.css' | asset_url | stylesheet_tag }}
 {{ 'component-price.css' | asset_url | stylesheet_tag }}
+{{ 'ff-fullset-price.css' | asset_url | stylesheet_tag }}
+{{ 'ff-pdp-configurator.css' | asset_url | stylesheet_tag }}
 {{ 'component-badge.css' | asset_url | stylesheet_tag }}
 {{ 'component-rte.css' | asset_url | stylesheet_tag }}
 {{ 'component-product-form.css' | asset_url | stylesheet_tag }}
@@ -9,7 +11,7 @@
   assign ff_hide_public_pdp = false
   if product.tags contains 'ff-hide-catalog'
     assign ff_hide_public_pdp = true
-  elsif product.handle == 'chrome-finish-surcharge' or product.handle == 'exclusive-deals-full-set' or product.handle == '1998-bmw-m3'
+  elsif product.handle contains 'chrome-finish-surcharge' or product.handle == 'exclusive-deals-full-set' or product.handle == '1998-bmw-m3'
     assign ff_hide_public_pdp = true
   endif
 -%}
@@ -709,6 +711,9 @@
                                                 use_variant: true,
                                                 price_class: 'price--large'
                                             -%}
+                                            {%- render 'ff-set-note', product: product -%}
+                                            {%- render 'ff-pdp-confidence', product: product -%}
+                                            {%- render 'ff-pdp-configurator', product: product, section: section -%}
                                         </div>
                                     {%- when 'promotion' -%}
                                         {%- liquid
@@ -936,7 +941,8 @@
                                                 assign customization_option_2 = settings.customization_option_2
                                             endif
                                             if show_dynamic_checkout
-                                                assign show_global_checkbox = settings.show_global_checkbox
+                                                # FF: TOS agree checkbox removed from product pages per owner (replaced by ff-set-note). To restore, revert to: settings.show_global_checkbox
+                                                assign show_global_checkbox = false
                                                 if show_global_checkbox
                                                     assign has_global_checkbox = false
                                                     assign global_checkbox_show = settings.global_checkbox_show
@@ -1443,6 +1449,7 @@
                                                     >
                                                         {%- if complementary_product_layout == '1' -%}
                                                             {%- for product in recommendations.products limit: limit -%}
+                                                              {%- if product.tags contains 'ff-hide-catalog' or product.handle contains 'chrome-finish-surcharge' -%}{%- continue -%}{%- endif -%}
                                                                 <div class="product">
                                                                     {% render 'product-card',
                                                                         product_card_product: product,
@@ -1459,6 +1466,7 @@
                                                             {%- endfor -%}
                                                         {%- elsif complementary_product_layout == '2' -%}
                                                             {%- for product in recommendations.products limit: limit offset: continue -%}
+                                                              {%- if product.tags contains 'ff-hide-catalog' or product.handle contains 'chrome-finish-surcharge' -%}{%- continue -%}{%- endif -%}
                                                                 <div class="product">
                                                                     {% render 'product-card-custom',
                                                                         product_card_product: product
@@ -1532,6 +1540,10 @@
 {%- if product_image_popup == 'default' -%}
     <script src="{{ 'modal.js' | asset_url }}" defer></script>
 {%- endif -%}
+
+{%- comment -%} FF: PDP decor process steps + "more from this series" rail. Remove these two renders to reverse. {%- endcomment -%}
+{% render 'ff-order-steps' %}
+{% render 'ff-series-rail', product: product %}
 
 {% render 'schema',
     product: product
@@ -4290,5 +4302,26 @@
     }]
 }
 {% endschema %}
+
+{%- liquid
+  assign ff_is_fullset_priced = false
+  if product != blank
+    unless product.tags contains 'FEATURED-SPEC'
+      assign ff_tags_up = product.tags | join: ',' | upcase
+      assign ff_type_up = product.type | upcase
+      assign ff_handle_up = product.handle | upcase
+      unless ff_tags_up contains 'BEADLOCK' or ff_handle_up contains 'BEADLOCK' or ff_type_up contains 'BEADLOCK'
+        if ff_tags_up contains 'MONOBLOCK' or ff_type_up contains 'MONOBLOCK' or ff_handle_up contains 'MONOBLOCK'
+          assign ff_is_fullset_priced = true
+        elsif ff_tags_up contains 'TWO PIECE' or ff_tags_up contains 'TWO-PIECE' or ff_tags_up contains '2-PIECE' or ff_tags_up contains '2 PIECE' or ff_type_up contains 'TWO' or ff_handle_up contains 'TWO-PIECE'
+          assign ff_is_fullset_priced = true
+        endif
+      endunless
+    endunless
+  endif
+-%}
+{%- if ff_is_fullset_priced -%}
+  <script src="{{ 'ff-pdp-configurator.js' | asset_url }}" defer></script>
+{%- endif -%}
 
 <!-- bcpo done -->

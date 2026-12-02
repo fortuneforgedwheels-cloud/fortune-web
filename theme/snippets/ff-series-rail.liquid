@@ -1,0 +1,112 @@
+{%- comment -%}
+  FF Series Rail — "More from the [Series]" product rail for the PDP.
+  Detects the product's series (monoblock / two-piece / beadlock) and shows a few
+  wheels from that collection with an expand-to-view-the-rest control.
+  Required param: product
+{%- endcomment -%}
+{{ 'ff-series-rail.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign visible_count = 4
+  assign max_cards = 12
+
+  assign tags_up = product.tags | join: ',' | upcase
+  assign type_up = product.type | upcase
+  assign handle_up = product.handle | upcase
+
+  assign series_label = 'Monoblock'
+  assign series_handle = 'monoblock-wheels'
+  assign is_pair = false
+
+  if tags_up contains 'BEADLOCK' or type_up contains 'BEADLOCK' or handle_up contains 'BEADLOCK'
+    assign series_label = 'Beadlock'
+    assign series_handle = 'beadlock-wheels'
+    assign is_pair = true
+  elsif tags_up contains 'TWO PIECE' or tags_up contains 'TWO-PIECE' or tags_up contains '2-PIECE' or tags_up contains '2 PIECE' or handle_up contains 'TWO-PIECE'
+    assign series_label = 'Two-Piece'
+    assign series_handle = 'two-piece-wheels'
+  elsif tags_up contains 'MONOBLOCK' or type_up contains 'MONOBLOCK' or handle_up contains 'MONOBLOCK'
+    assign series_label = 'Monoblock'
+    assign series_handle = 'monoblock-wheels'
+  endif
+
+  assign rail_collection = collections[series_handle]
+-%}
+
+{%- if rail_collection != blank and rail_collection.products_count > 1 -%}
+  {%- liquid
+    assign rendered = 0
+    assign set_label = 'Set of 4'
+    if is_pair
+      assign set_label = 'Per pair'
+    endif
+  -%}
+  <section class="ff-rail" data-ff-rail aria-label="More from the {{ series_label }} series">
+    <div class="ff-rail__inner">
+      <div class="ff-rail__head">
+        <div>
+          <p class="ff-rail__eyebrow">More from the</p>
+          <h2 class="ff-rail__title">{{ series_label }} Series</h2>
+        </div>
+        <a class="ff-rail__viewall" href="{{ rail_collection.url }}">View full collection</a>
+      </div>
+
+      <div class="ff-rail__grid">
+        {%- for p in rail_collection.products -%}
+          {%- if p.tags contains 'ff-hide-catalog' or p.handle contains 'chrome-finish-surcharge' -%}{%- continue -%}{%- endif -%}
+          {%- if p.id == product.id -%}{%- continue -%}{%- endif -%}
+          {%- if rendered >= max_cards -%}{%- break -%}{%- endif -%}
+          {%- liquid
+            assign card_image = p.featured_media
+            if card_image == blank
+              assign card_image = p.featured_image
+            endif
+            assign hidden_class = ''
+            if rendered >= visible_count
+              assign hidden_class = ' is-hidden'
+            endif
+            assign rendered = rendered | plus: 1
+          -%}
+          <article class="ff-rail__card{{ hidden_class }}">
+            <a class="ff-rail__media" href="{{ p.url }}" aria-label="{{ p.title | escape }}">
+              {%- if card_image != blank -%}
+                {{
+                  card_image
+                  | image_url: width: 700
+                  | image_tag:
+                    loading: 'lazy',
+                    widths: '280, 420, 560, 700',
+                    sizes: '(max-width: 749px) 46vw, 260px',
+                    alt: p.title
+                }}
+              {%- else -%}
+                <span class="ff-rail__media-placeholder" aria-hidden="true"></span>
+              {%- endif -%}
+            </a>
+            <h3 class="ff-rail__name"><a href="{{ p.url }}">{{ p.title | escape }}</a></h3>
+            <p class="ff-rail__series">{{ series_label }} · {{ set_label }}</p>
+            {%- if p.price > 0 -%}
+              <p class="ff-rail__price">
+                {%- if p.compare_at_price > p.price -%}
+                  <del>{{ p.compare_at_price | money }}</del>
+                {%- endif -%}
+                Starting at {{ p.price | money }}
+              </p>
+            {%- endif -%}
+            <a class="ff-rail__build" href="{{ p.url }}">View &amp; build</a>
+          </article>
+        {%- endfor -%}
+      </div>
+
+      {%- if rendered > visible_count -%}
+        <div class="ff-rail__more">
+          <button type="button" class="ff-rail__more-btn" data-ff-rail-more>
+            View more {{ series_label | downcase }} wheels
+          </button>
+        </div>
+      {%- endif -%}
+    </div>
+  </section>
+
+  <script src="{{ 'ff-series-rail.js' | asset_url }}" defer></script>
+{%- endif -%}

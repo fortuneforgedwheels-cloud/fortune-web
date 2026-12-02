@@ -41,6 +41,7 @@
         <div class="ff-new__rail" data-ff-new-rail>
           {%- if mono_collection != blank and mono_collection.products_count > 0 -%}
             {%- for product in mono_collection.products limit: product_limit -%}
+              {%- if product.tags contains 'ff-hide-catalog' or product.handle contains 'chrome-finish-surcharge' -%}{%- continue -%}{%- endif -%}
               {%- liquid
                 assign card_image = product.featured_media
                 if card_image == blank

@@ -1109,6 +1109,7 @@
                                                     >
                                                         {%- if complementary_product_layout == '1' -%}
                                                             {%- for product in recommendations.products limit: limit -%}
+                                                              {%- if product.tags contains 'ff-hide-catalog' or product.handle contains 'chrome-finish-surcharge' -%}{%- continue -%}{%- endif -%}
                                                                 <div class="product">
                                                                     {% render 'product-card',
                                                                         product_card_product: product,
@@ -1125,6 +1126,7 @@
                                                             {%- endfor -%}
                                                         {%- elsif complementary_product_layout == '2' -%}
                                                             {%- for product in recommendations.products limit: limit offset: continue -%}
+                                                              {%- if product.tags contains 'ff-hide-catalog' or product.handle contains 'chrome-finish-surcharge' -%}{%- continue -%}{%- endif -%}
                                                                 <div class="product">
                                                                     {% render 'product-card-custom',
                                                                         product_card_product: product
