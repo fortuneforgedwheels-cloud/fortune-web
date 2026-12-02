@@ -10,7 +10,11 @@
   for block in section.blocks
     assign col = collections[block.settings.collection]
     if col != blank
-      assign total_count = total_count | plus: col.products_count
+      for cp in col.products
+        unless cp.tags contains 'ff-hide-catalog'
+          assign total_count = total_count | plus: 1
+        endunless
+      endfor
     endif
   endfor
 -%}
@@ -78,6 +82,8 @@
           </div>
           <div class="ff-wc__grid">
             {%- for product in col.products -%}
+              {%- comment -%} Skip internal/hidden helper products (e.g. chrome finish surcharge). {%- endcomment -%}
+              {%- if product.tags contains 'ff-hide-catalog' -%}{%- continue -%}{%- endif -%}
               {%- liquid
                 assign card_image = product.featured_media
                 if card_image == blank

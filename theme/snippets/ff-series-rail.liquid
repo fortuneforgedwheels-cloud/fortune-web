@@ -54,6 +54,8 @@
       <div class="ff-rail__grid">
         {%- for p in rail_collection.products -%}
           {%- if p.id == product.id -%}{%- continue -%}{%- endif -%}
+          {%- comment -%} Skip internal/hidden helper products (e.g. chrome finish surcharge). {%- endcomment -%}
+          {%- if p.tags contains 'ff-hide-catalog' -%}{%- continue -%}{%- endif -%}
           {%- if rendered >= max_cards -%}{%- break -%}{%- endif -%}
           {%- liquid
             assign card_image = p.featured_media
