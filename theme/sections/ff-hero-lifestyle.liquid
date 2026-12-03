@@ -284,7 +284,9 @@
   phone_href: section.settings.contact_phone_href,
   hours: section.settings.contact_hours,
   button_label: section.settings.contact_button_label,
-  button_link: section.settings.contact_button_link
+  button_link: section.settings.contact_button_link,
+  quote_label: section.settings.contact_quote_label,
+  quote_link: section.settings.contact_quote_link
 %}
 
 {% schema %}
@@ -344,6 +346,18 @@
       "id": "contact_button_link",
       "label": "Button link",
       "info": "Defaults to the Wheel Collection page (/pages/wheel-collection)."
+    },
+    {
+      "type": "text",
+      "id": "contact_quote_label",
+      "label": "Quote button label",
+      "default": "Get Quote"
+    },
+    {
+      "type": "url",
+      "id": "contact_quote_link",
+      "label": "Quote button link",
+      "info": "Defaults to the Build My Quote section (/#order)."
     },
     {
       "type": "range",

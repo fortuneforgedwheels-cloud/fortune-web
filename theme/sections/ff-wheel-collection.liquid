@@ -5,6 +5,9 @@
   assign wc_sub = section.settings.subheading
   assign wc_search_ph = section.settings.search_placeholder | default: 'Find a model'
   assign wc_all_label = section.settings.all_label | default: 'All'
+  assign wc_show_quote = section.settings.show_quote
+  assign wc_quote_label = section.settings.quote_label | default: 'Get Quote'
+  assign wc_quote_link = section.settings.quote_link | default: '/#order'
 
   assign total_count = 0
   for block in section.blocks
@@ -22,11 +25,16 @@
 <section class="ff-wc" data-ff-wc data-ff-wc-id="{{ section.id }}" {{ block.shopify_attributes }}>
   <div class="ff-wc__inner">
     <header class="ff-wc__head">
-      {%- if wc_heading != blank -%}
-        <h1 class="ff-wc__heading">{{ wc_heading | escape }}</h1>
-      {%- endif -%}
-      {%- if wc_sub != blank -%}
-        <p class="ff-wc__sub">{{ wc_sub | escape }}</p>
+      <div class="ff-wc__head-text">
+        {%- if wc_heading != blank -%}
+          <h1 class="ff-wc__heading">{{ wc_heading | escape }}</h1>
+        {%- endif -%}
+        {%- if wc_sub != blank -%}
+          <p class="ff-wc__sub">{{ wc_sub | escape }}</p>
+        {%- endif -%}
+      </div>
+      {%- if wc_show_quote and wc_quote_label != blank and wc_quote_link != blank -%}
+        <a class="ff-wc__quote-btn" href="{{ wc_quote_link }}">{{ wc_quote_label | escape }}</a>
       {%- endif -%}
     </header>
 
@@ -178,6 +186,28 @@
       "id": "search_placeholder",
       "label": "Search placeholder",
       "default": "Find a model"
+    },
+    {
+      "type": "header",
+      "content": "Get Quote button"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quote",
+      "label": "Show Get Quote button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "quote_label",
+      "label": "Quote button label",
+      "default": "Get Quote"
+    },
+    {
+      "type": "url",
+      "id": "quote_link",
+      "label": "Quote button link",
+      "info": "Defaults to the Build My Quote section (/#order)."
     }
   ],
   "blocks": [

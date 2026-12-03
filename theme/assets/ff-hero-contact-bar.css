@@ -50,6 +50,9 @@ a.ff-contact-bar__value:hover {
 }
 .ff-contact-bar__cta {
   flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 .ff-contact-bar__btn {
   display: inline-flex;
@@ -82,7 +85,12 @@ a.ff-contact-bar__value:hover {
   .ff-contact-bar__info {
     gap: 16px 36px;
   }
-  .ff-contact-bar__cta,
+  .ff-contact-bar__cta {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
   .ff-contact-bar__btn {
     width: 100%;
   }

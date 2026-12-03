@@ -9,8 +9,35 @@
   padding: clamp(32px, 5vw, 64px) clamp(16px, 4vw, 48px) clamp(48px, 6vw, 88px);
 }
 .ff-wc__head {
-  max-width: 760px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
   margin-bottom: clamp(24px, 3vw, 40px);
+}
+.ff-wc__head-text {
+  max-width: 760px;
+}
+.ff-wc__quote-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a0a;
+  color: #fff;
+  text-decoration: none;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 700;
+  padding: 15px 34px;
+  border: 1px solid #0a0a0a;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.ff-wc__quote-btn:hover {
+  background: #fff;
+  color: #0a0a0a;
 }
 .ff-wc__heading {
   font-size: clamp(32px, 5vw, 54px);
@@ -258,5 +285,11 @@
   }
   .ff-wc__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ff-wc__head-text {
+    max-width: none;
+  }
+  .ff-wc__quote-btn {
+    width: 100%;
   }
 }

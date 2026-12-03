@@ -16,6 +16,8 @@
   assign cb_hours = hours | default: 'Mon–Fri 9 a.m.–5 p.m. PST'
   assign cb_btn_label = button_label | default: 'Browse Collection'
   assign cb_btn_link = button_link | default: '/pages/wheel-collection'
+  assign cb_quote_label = quote_label | default: 'Get Quote'
+  assign cb_quote_link = quote_link | default: '/#order'
 -%}
 
 {%- if cb_show -%}
@@ -41,9 +43,14 @@
           </div>
         {%- endif -%}
       </div>
-      {%- if cb_btn_label != blank and cb_btn_link != blank -%}
+      {%- if cb_btn_label != blank or cb_quote_label != blank -%}
         <div class="ff-contact-bar__cta">
-          <a class="ff-contact-bar__btn" href="{{ cb_btn_link }}">{{ cb_btn_label }}</a>
+          {%- if cb_btn_label != blank and cb_btn_link != blank -%}
+            <a class="ff-contact-bar__btn" href="{{ cb_btn_link }}">{{ cb_btn_label }}</a>
+          {%- endif -%}
+          {%- if cb_quote_label != blank and cb_quote_link != blank -%}
+            <a class="ff-contact-bar__btn ff-contact-bar__btn--quote" href="{{ cb_quote_link }}">{{ cb_quote_label }}</a>
+          {%- endif -%}
         </div>
       {%- endif -%}
     </div>
