@@ -148,13 +148,20 @@
       return [];
     }
 
-    function extraFaceRingColors(root) {
-      const raw = root.getAttribute('data-extra-face-ring-colors') || '';
-      if (!raw.trim()) return [];
-      return raw
+    function splitColorList(raw) {
+      if (!String(raw || '').trim()) return [];
+      return String(raw)
         .split('|')
         .map((v) => v.trim())
         .filter(Boolean);
+    }
+
+    function extraFaceRingColors(root) {
+      return splitColorList(root.getAttribute('data-extra-face-ring-colors') || '');
+    }
+
+    function extraRingColors(root) {
+      return splitColorList(root.getAttribute('data-extra-ring-colors') || '');
     }
 
     function colorOptionMeta(root, title) {
@@ -187,6 +194,12 @@
         // Guaranteed Chrome surcharge display even if BCPO payload is stale.
         if (values.indexOf('Chrome') !== -1) {
           prices.Chrome = '250';
+        }
+      }
+      if (wanted === 'RING COLOR') {
+        const ringExtras = extraRingColors(root);
+        if (ringExtras.length) {
+          values = ringExtras.concat(values.filter((v) => ringExtras.indexOf(v) === -1));
         }
       }
       return { values: values, prices: prices };
