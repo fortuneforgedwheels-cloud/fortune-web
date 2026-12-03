@@ -2,7 +2,8 @@
   FF G8X Beadlock — Step 1: Choose your wheel design.
   Product-scoped to the G8X M3/M4 18" Forged Beadlock set. Renders selectable
   design tiles from the product's own uploaded media (matched by alt = model name)
-  and records the choice as the "Wheel Design" line-item property.
+  and records the choice as the customer-visible "Design" line-item property
+  (the "Wheel Design" key is hidden from the cart theme-wide, so this uses "Design").
   Params: product (required), form_id (the add-to-cart form id, required).
 {%- endcomment -%}
 {%- if product.handle == 'g8x-m3-m4-full-18-forged-beadlock-set-of-4' -%}
@@ -50,7 +51,7 @@
     </div>
     <input
       type="hidden"
-      name="properties[Wheel Design]"
+      name="properties[Design]"
       value="{{ ff_designs.first | escape }}"
       form="{{ form_id }}"
       data-ff-g8x-input
