@@ -42,7 +42,7 @@
           {%- if mono_collection != blank and mono_collection.products_count > 0 -%}
             {%- assign ff_shown = 0 -%}
             {%- for product in mono_collection.products -%}
-              {%- if product.tags contains 'ff-hide-catalog' or product.handle contains 'chrome-finish-surcharge' -%}
+              {%- if product.tags contains 'ff-hide-catalog' or product.handle contains 'chrome-finish-surcharge' or product.handle == 'f-05sr-g87-m2-flush-fit' -%}
                 {%- continue -%}
               {%- endif -%}
               {%- liquid
