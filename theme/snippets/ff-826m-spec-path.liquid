@@ -10,6 +10,7 @@
   assign ymm_make_placeholder = ymm_make_placeholder | default: 'BMW'
   assign ymm_model_placeholder = ymm_model_placeholder | default: 'M3'
   assign ymm_placeholder = 'e.g. 2023 ' | append: ymm_make_placeholder | append: ' ' | append: ymm_model_placeholder
+  assign heading = heading | default: 'How do you want to spec this pair?'
 
   assign certified_size_key = certified_size | upcase | replace: ' ', ''
   assign certified_variant_id = blank
@@ -33,10 +34,12 @@
   data-certified-offset="{{ certified_offset | escape }}"
   data-certified-lug="{{ certified_lug | escape }}"
   {% if extra_face_ring_colors != blank %}data-extra-face-ring-colors="{{ extra_face_ring_colors | escape }}"{% endif %}
+  {% if extra_ring_colors != blank %}data-extra-ring-colors="{{ extra_ring_colors | escape }}"{% endif %}
 >
   <p class="ff-826m-path__eyebrow">{{ path_label | escape }}</p>
-  <h2 class="ff-826m-path__heading">How do you want to spec this pair?</h2>
+  <h2 class="ff-826m-path__heading">{{ heading | escape }}</h2>
 
+  {%- unless hide_custom -%}
   <div class="ff-826m-path__choices" role="radiogroup" aria-label="Spec path">
     <label class="ff-826m-path__choice">
       <input type="radio" name="ff_826m_path_{{ product.id }}" value="certified" checked>
@@ -55,6 +58,7 @@
       </span>
     </label>
   </div>
+  {%- endunless -%}
 
   <div class="ff-826m-path__certified" data-ff-826m-certified-panel>
     <div class="ff-826m-path__badge">

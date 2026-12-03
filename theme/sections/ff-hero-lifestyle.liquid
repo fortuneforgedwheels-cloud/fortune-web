@@ -89,6 +89,15 @@
                 assign slide_video = block.settings.video
                 assign slide_mobile_video = block.settings.mobile_video
 
+                comment
+                  # When "Use image instead of video" is on, ignore both videos so the
+                  # image path renders (video settings are preserved, not deleted).
+                endcomment
+                if block.settings.use_image
+                  assign slide_video = ''
+                  assign slide_mobile_video = ''
+                endif
+
                 assign has_desktop_media = false
                 if slide_video != blank or block.settings.image != blank
                   assign has_desktop_media = true
@@ -276,7 +285,18 @@
   </script>
 {%- endif -%}
 
-{% render 'ff-shop-by-vehicle-bar' %}
+{%- comment -%} FF: shop-by-vehicle bar replaced by contact bar per owner. To restore, render 'ff-shop-by-vehicle-bar'. {%- endcomment -%}
+{% render 'ff-hero-contact-bar',
+  show: section.settings.show_contact_bar,
+  email: section.settings.contact_email,
+  phone: section.settings.contact_phone,
+  phone_href: section.settings.contact_phone_href,
+  hours: section.settings.contact_hours,
+  button_label: section.settings.contact_button_label,
+  button_link: section.settings.contact_button_link,
+  quote_label: section.settings.contact_quote_label,
+  quote_link: section.settings.contact_quote_link
+%}
 
 {% schema %}
 {
@@ -289,6 +309,64 @@
       "id": "show_hero",
       "label": "Show hero",
       "default": true
+    },
+    {
+      "type": "header",
+      "content": "Contact bar (under hero)"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_contact_bar",
+      "label": "Show contact bar",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "contact_email",
+      "label": "Email",
+      "default": "support@fortuneforgedwheels.com"
+    },
+    {
+      "type": "text",
+      "id": "contact_hours",
+      "label": "Hours",
+      "default": "Mon–Fri 9 a.m.–5 p.m. PST"
+    },
+    {
+      "type": "text",
+      "id": "contact_phone",
+      "label": "Phone (display)",
+      "default": "+1.760.998.8686"
+    },
+    {
+      "type": "text",
+      "id": "contact_phone_href",
+      "label": "Phone (dial link, digits only)",
+      "default": "+17609988686"
+    },
+    {
+      "type": "text",
+      "id": "contact_button_label",
+      "label": "Button label",
+      "default": "Browse Collection"
+    },
+    {
+      "type": "url",
+      "id": "contact_button_link",
+      "label": "Button link",
+      "info": "Defaults to the Wheel Collection page (/pages/wheel-collection)."
+    },
+    {
+      "type": "text",
+      "id": "contact_quote_label",
+      "label": "Quote button label",
+      "default": "Get Quote"
+    },
+    {
+      "type": "url",
+      "id": "contact_quote_link",
+      "label": "Quote button link",
+      "info": "Defaults to the Get Quote page (/pages/get-quote)."
     },
     {
       "type": "range",
@@ -362,6 +440,13 @@
       "type": "slide",
       "name": "Slide",
       "settings": [
+        {
+          "type": "checkbox",
+          "id": "use_image",
+          "label": "Use image instead of video",
+          "default": false,
+          "info": "Turn ON to show the image on this slide even if a video is still uploaded (the video stays saved). Applies to desktop and mobile."
+        },
         {
           "type": "header",
           "content": "Desktop media"
