@@ -25,8 +25,8 @@
 }
 .ff-g8x__tile {
   appearance: none;
-  background: #fff;
-  border: 1px solid #e3e3e5;
+  background: #141414;
+  border: 1px solid #2c2c2e;
   border-radius: 4px;
   padding: 8px 8px 10px;
   cursor: pointer;
@@ -38,15 +38,15 @@
   transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
 .ff-g8x__tile:hover {
-  border-color: #b5b5b8;
+  border-color: #6a6a6e;
 }
 /* Clicks always land on the button, never a child (img/label), so selection is reliable. */
 .ff-g8x__tile * {
   pointer-events: none;
 }
 .ff-g8x__tile.is-selected {
-  border-color: #0a0a0a;
-  box-shadow: 0 0 0 1px #0a0a0a;
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px #ffffff;
 }
 .ff-g8x__media {
   display: block;
@@ -73,17 +73,17 @@
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #0a0a0a;
+  color: #ffffff;
   text-align: center;
 }
 .ff-g8x__check {
   position: absolute;
   top: 10px;
   right: 10px;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  background: #0a0a0a;
+  background: #ffffff;
   opacity: 0;
   transform: scale(0.6);
   transition: opacity 0.15s ease, transform 0.15s ease;
@@ -91,11 +91,11 @@
 .ff-g8x__check::after {
   content: "";
   position: absolute;
-  left: 6px;
-  top: 3px;
+  left: 7px;
+  top: 4px;
   width: 4px;
   height: 8px;
-  border: solid #fff;
+  border: solid #0a0a0a;
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
