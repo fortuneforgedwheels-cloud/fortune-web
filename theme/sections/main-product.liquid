@@ -714,6 +714,8 @@
                                             {%- render 'ff-set-note', product: product -%}
                                             {%- render 'ff-pdp-confidence', product: product -%}
                                             {%- render 'ff-pdp-configurator', product: product, section: section -%}
+                                            {%- comment -%} FF: G8X beadlock design selector (product-scoped; renders only for that handle). {%- endcomment -%}
+                                            {%- render 'ff-g8x-beadlock-designs', product: product, form_id: ff_826m_form_id -%}
                                         </div>
                                     {%- when 'promotion' -%}
                                         {%- liquid
