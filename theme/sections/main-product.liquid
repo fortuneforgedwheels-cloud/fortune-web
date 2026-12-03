@@ -30,6 +30,14 @@
 {%- else -%}
 
 {%- liquid
+  assign ff_tags_joined = product.tags | join: ','
+  assign ff_beadlock_blob = product.title | append: ' ' | append: product.handle | append: ' ' | append: product.type | append: ' ' | append: ff_tags_joined | upcase
+-%}
+{%- if ff_beadlock_blob contains 'BEADLOCK' -%}
+  <script>window.FF_BEADLOCK_FREE_CHROME_RING = true;</script>
+{%- endif -%}
+
+{%- liquid
   assign ff_load_chrome_surcharge = false
   if product.tags contains 'BEADLOCK' or product.tags contains 'beadlock'
     assign ff_load_chrome_surcharge = true
