@@ -89,6 +89,15 @@
                 assign slide_video = block.settings.video
                 assign slide_mobile_video = block.settings.mobile_video
 
+                comment
+                  # When "Use image instead of video" is on, ignore both videos so the
+                  # image path renders (video settings are preserved, not deleted).
+                endcomment
+                if block.settings.use_image
+                  assign slide_video = ''
+                  assign slide_mobile_video = ''
+                endif
+
                 assign has_desktop_media = false
                 if slide_video != blank or block.settings.image != blank
                   assign has_desktop_media = true
@@ -431,6 +440,13 @@
       "type": "slide",
       "name": "Slide",
       "settings": [
+        {
+          "type": "checkbox",
+          "id": "use_image",
+          "label": "Use image instead of video",
+          "default": false,
+          "info": "Turn ON to show the image on this slide even if a video is still uploaded (the video stays saved). Applies to desktop and mobile."
+        },
         {
           "type": "header",
           "content": "Desktop media"
