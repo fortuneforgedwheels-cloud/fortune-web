@@ -1,0 +1,54 @@
+{
+  "sections": {
+    "main": {
+      "type": "ff-simple-build",
+      "settings": {
+        "eyebrow": "Beadlock",
+        "eyebrow_size": 12,
+        "eyebrow_align": "left",
+        "title": "Request a custom beadlock spec",
+        "subtitle": "Same quote form, for a custom 18\" forged beadlock set. Tell us your vehicle and the spec you want.",
+        "subtitle_size": 18,
+        "subtitle_align": "left",
+        "step1_label": "Vehicle",
+        "step2_label": "Style",
+        "step3_label": "Quote",
+        "step1_heading": "What do you drive?",
+        "step1_copy": "Enter your year, make, and model so we can spec the beadlock set for your car.",
+        "vehicle_placeholder": "e.g. 2024 BMW G80 M3",
+        "continue_label": "Continue",
+        "step2_heading": "Choose your wheel type",
+        "step2_copy": "Beadlock is already selected for this request. Confirm the setup, or tell us if you want something different.",
+        "step2_hint": "Beadlocks start at $1,999 per pair. This G8X 18\" forged beadlock set is a full set of 4.",
+        "hottest_label": "Browse the hottest designs",
+        "hottest_desc": "See recent Fortune Forged builds and popular styles",
+        "hottest_link": "/collections/beadlock-wheels",
+        "quote_cta": "Skip to custom quote",
+        "monoblock_link": "shopify://collections/monoblock-wheels",
+        "monoblock_desc": "Full sets from $2,890 shipped.",
+        "twopiece_link": "shopify://collections/two-piece-wheels",
+        "twopiece_desc": "Full sets from $3,950 shipped.",
+        "beadlock_link": "shopify://collections/beadlock-wheels",
+        "beadlock_desc": "Starting at $1,999 per pair.",
+        "step3_heading": "Get your beadlock quote",
+        "step3_copy": "Add your contact information. Include diameters, widths, offsets, and finish in the notes if you already know them.",
+        "modal_eyebrow": "Quote received",
+        "modal_title": "You're on the list \u2014 one more thing",
+        "modal_lead": "Thanks for requesting a quote. Our team will follow up shortly with pricing, fitment, and next steps.",
+        "modal_offer_label": "Complimentary media day",
+        "modal_offer_copy": "When your new Fortune Forged wheels are installed, we'd love to host a complimentary media day for your build \u2014 fully covered by us. Professional content, your car, your new wheels.",
+        "modal_social_copy": "We're proud of every set we ship and would love the chance to show off your finished build across Fortune Forged socials.",
+        "modal_cta": "Yes \u2014 I'm interested",
+        "modal_dismiss": "Maybe later",
+        "modal_thanks": "Perfect. When we follow up on your quote, we'll include media day details and help coordinate after installation."
+      }
+    },
+    "design_note": {
+      "type": "custom-liquid",
+      "settings": {
+        "custom_liquid": "<script>(function(){var design=new URLSearchParams(window.location.search).get('design');if(!design)return;function apply(){var notes=document.querySelector('textarea[name=\"contact[body]\"]');var line='Beadlock custom spec. Requested design: '+design+'.';if(notes&&notes.value.indexOf('Requested design:')===-1){notes.value=line+(notes.value?'\\n'+notes.value:'');}var designInput=document.querySelector('[id^=\"ff-design-\"]');var styleInput=document.querySelector('[id^=\"ff-selected-style-\"]');if(designInput&&!designInput.value)designInput.value=design;if(styleInput&&!styleInput.value)styleInput.value='Beadlock';}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();})();</script>"
+      }
+    }
+  },
+  "order": ["main", "design_note"]
+}

@@ -11,7 +11,10 @@
       tiles[i].classList.toggle('is-selected', on);
       tiles[i].setAttribute('aria-checked', on ? 'true' : 'false');
     }
-    if (input) input.value = tile.getAttribute('data-ff-design') || '';
+    var design = tile.getAttribute('data-ff-design') || '';
+    if (input) input.value = design;
+    var spec = root.querySelector('[data-ff-g8x-spec]');
+    if (spec) spec.setAttribute('href', '/pages/beadlock-custom-quote?design=' + encodeURIComponent(design));
   }
 
   // Delegated, capture-phase click handling. This survives the theme

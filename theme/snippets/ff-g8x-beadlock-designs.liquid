@@ -10,7 +10,6 @@
   {{ 'ff-g8x-designs.css' | asset_url | stylesheet_tag }}
   {%- assign ff_designs = 'FF-89,F-826,FF-06,FF-99,F-827,FF-RS' | split: ',' -%}
   <div class="ff-g8x" data-ff-g8x>
-    <p class="ff-g8x__eyebrow">Step 1</p>
     <h2 class="ff-g8x__heading">Choose your wheel design</h2>
     <div class="ff-g8x__grid" role="radiogroup" aria-label="Wheel design">
       {%- for d in ff_designs -%}
@@ -56,6 +55,7 @@
       form="{{ form_id }}"
       data-ff-g8x-input
     >
+    <a class="ff-g8x__spec" data-ff-g8x-spec href="/pages/beadlock-custom-quote?design={{ ff_designs.first | url_encode }}">Request a custom spec</a>
   </div>
   <script src="{{ 'ff-g8x-designs.js' | asset_url }}" defer></script>
 {%- endif -%}
