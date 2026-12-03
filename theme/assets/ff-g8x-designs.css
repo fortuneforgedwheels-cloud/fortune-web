@@ -2,6 +2,14 @@
 .ff-g8x {
   margin: 20px 0 8px;
 }
+.ff-g8x__eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #b6b6bb;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
 .ff-g8x__heading {
   font-size: 15px;
   letter-spacing: 0.12em;
