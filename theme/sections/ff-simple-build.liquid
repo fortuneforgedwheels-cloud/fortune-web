@@ -85,6 +85,7 @@
         <div class="ff-build__catalog" data-catalog="Monoblock" hidden>
           {%- if mono_collection != blank -%}
             {%- for product in mono_collection.products -%}
+              {%- if product.tags contains 'ff-hide-catalog' or product.handle contains 'chrome-finish-surcharge' -%}{%- continue -%}{%- endif -%}
               {%- unless ff_design_excludes contains product.handle -%}
                 {%- liquid
                   assign card_image = product.featured_media
@@ -122,6 +123,7 @@
         <div class="ff-build__catalog" data-catalog="2-Piece" hidden>
           {%- if twopiece_collection != blank -%}
             {%- for product in twopiece_collection.products -%}
+              {%- if product.tags contains 'ff-hide-catalog' or product.handle contains 'chrome-finish-surcharge' -%}{%- continue -%}{%- endif -%}
               {%- unless ff_design_excludes contains product.handle -%}
                 {%- liquid
                   assign card_image = product.featured_media
@@ -159,6 +161,7 @@
         <div class="ff-build__catalog" data-catalog="Beadlock" hidden>
           {%- if beadlock_collection != blank -%}
             {%- for product in beadlock_collection.products -%}
+              {%- if product.tags contains 'ff-hide-catalog' or product.handle contains 'chrome-finish-surcharge' -%}{%- continue -%}{%- endif -%}
               {%- unless ff_design_excludes contains product.handle -%}
                 {%- liquid
                   assign card_image = product.featured_media

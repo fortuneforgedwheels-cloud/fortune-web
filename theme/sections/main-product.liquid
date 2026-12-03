@@ -11,7 +11,7 @@
   assign ff_hide_public_pdp = false
   if product.tags contains 'ff-hide-catalog'
     assign ff_hide_public_pdp = true
-  elsif product.handle == 'chrome-finish-surcharge' or product.handle == 'exclusive-deals-full-set' or product.handle == '1998-bmw-m3'
+  elsif product.handle contains 'chrome-finish-surcharge' or product.handle == 'exclusive-deals-full-set' or product.handle == '1998-bmw-m3'
     assign ff_hide_public_pdp = true
   endif
 -%}
