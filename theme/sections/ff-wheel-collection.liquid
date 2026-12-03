@@ -7,7 +7,7 @@
   assign wc_all_label = section.settings.all_label | default: 'All'
   assign wc_show_quote = section.settings.show_quote
   assign wc_quote_label = section.settings.quote_label | default: 'Get Quote'
-  assign wc_quote_link = section.settings.quote_link | default: '/#order'
+  assign wc_quote_link = section.settings.quote_link | default: '/pages/get-quote'
 
   assign total_count = 0
   for block in section.blocks
@@ -207,7 +207,7 @@
       "type": "url",
       "id": "quote_link",
       "label": "Quote button link",
-      "info": "Defaults to the Build My Quote section (/#order)."
+      "info": "Defaults to the Get Quote page (/pages/get-quote)."
     }
   ],
   "blocks": [

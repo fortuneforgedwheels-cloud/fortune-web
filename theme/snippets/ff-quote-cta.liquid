@@ -5,7 +5,7 @@
 {%- endcomment -%}
 {{ 'ff-quote-cta.css' | asset_url | stylesheet_tag }}
 {%- assign q_label = label | default: 'Get Quote' -%}
-{%- assign q_link = link | default: '/#order' -%}
+{%- assign q_link = link | default: '/pages/get-quote' -%}
 {%- assign q_align = align | default: 'right' -%}
 {%- if q_label != blank and q_link != blank -%}
   <div class="ff-quote-cta ff-quote-cta--{{ q_align }}">

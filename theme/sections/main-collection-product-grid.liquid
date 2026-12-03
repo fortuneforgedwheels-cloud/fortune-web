@@ -83,7 +83,7 @@
 >
     <div class="container container-{{ container }}">
         {%- comment -%} FF: Get Quote CTA on collection pages (not product pages). Remove this render to reverse. {%- endcomment -%}
-        {%- unless request.page_type == 'product' -%}{% render 'ff-quote-cta', label: 'Get Quote', link: '/#order', align: 'right' %}{%- endunless -%}
+        {%- unless request.page_type == 'product' -%}{% render 'ff-quote-cta', label: 'Get Quote', link: '/pages/get-quote', align: 'right' %}{%- endunless -%}
         <div class="halo-collection-content halo-grid-content sidebar--layout_{{ sidebar_type }}">
             {%- if has_sidebar -%}
                 {{ 'component-main-sidebar.css' | asset_url | stylesheet_tag }}
