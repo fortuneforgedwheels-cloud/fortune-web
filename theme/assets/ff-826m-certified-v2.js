@@ -9,10 +9,11 @@
           .trim()
           .toUpperCase();
         if (title !== 'FACE COLOR' && title !== 'RING COLOR') return;
+        const freeRing = title === 'RING COLOR' && window.FF_BEADLOCK_FREE_CHROME_RING;
         (vo.values || []).forEach((value) => {
           if (!value || typeof value !== 'object') return;
           if (String(value.key || '').toLowerCase() !== 'chrome') return;
-          value.price = '250';
+          value.price = freeRing ? '0' : '250';
         });
       });
     }
@@ -148,13 +149,20 @@
       return [];
     }
 
-    function extraFaceRingColors(root) {
-      const raw = root.getAttribute('data-extra-face-ring-colors') || '';
-      if (!raw.trim()) return [];
-      return raw
+    function splitColorList(raw) {
+      if (!String(raw || '').trim()) return [];
+      return String(raw)
         .split('|')
         .map((v) => v.trim())
         .filter(Boolean);
+    }
+
+    function extraFaceRingColors(root) {
+      return splitColorList(root.getAttribute('data-extra-face-ring-colors') || '');
+    }
+
+    function extraRingColors(root) {
+      return splitColorList(root.getAttribute('data-extra-ring-colors') || '');
     }
 
     function colorOptionMeta(root, title) {
@@ -185,8 +193,19 @@
           values = extras.concat(values.filter((v) => extras.indexOf(v) === -1));
         }
         // Guaranteed Chrome surcharge display even if BCPO payload is stale.
+        // Beadlock ring chrome is included — no +$250 on that selection.
         if (values.indexOf('Chrome') !== -1) {
-          prices.Chrome = '250';
+          if (wanted === 'RING COLOR' && window.FF_BEADLOCK_FREE_CHROME_RING) {
+            delete prices.Chrome;
+          } else {
+            prices.Chrome = '250';
+          }
+        }
+      }
+      if (wanted === 'RING COLOR') {
+        const ringExtras = extraRingColors(root);
+        if (ringExtras.length) {
+          values = ringExtras.concat(values.filter((v) => ringExtras.indexOf(v) === -1));
         }
       }
       return { values: values, prices: prices };
@@ -260,15 +279,29 @@
       return wrapper.querySelector('select, .bcpo-dd, .bcpo-select');
     }
 
+    function isExtraColor(value) {
+      const root = getRoot();
+      if (!root) return false;
+      return extraFaceRingColors(root).indexOf(value) !== -1;
+    }
+
     function syncColorToBcpo(title, value) {
       const field = findBcpoSelectByTitle(title);
       if (!field || !value) return false;
 
       if (field.tagName === 'SELECT') {
         const options = Array.from(field.options);
-        const match =
+        let match =
           options.find((opt) => opt.value === value || opt.text.trim() === value) ||
           options.find((opt) => opt.value.includes(value) || opt.text.includes(value));
+        if (!match && isExtraColor(value)) {
+          // Panel-only choices (e.g. "Match OEM ...") are not BCPO values; add them so the
+          // hidden BCPO select carries the choice into the line-item properties.
+          match = document.createElement('option');
+          match.value = value;
+          match.textContent = value;
+          field.appendChild(match);
+        }
         if (!match) return false;
         if (field.value !== match.value) {
           field.value = match.value;
@@ -428,6 +461,24 @@
       });
     }
 
+    function markMirroredProxies(certified) {
+      COLOR_TITLES.forEach((title) => {
+        const wrapper = findBcpoWrapperByTitle(title);
+        if (!wrapper) return;
+        wrapper.querySelectorAll('select, input, textarea').forEach((el) => {
+          if (certified) {
+            el.setAttribute('data-ff-keep-required', '1');
+            if (el.hasAttribute('data-ff-required-suspended')) {
+              el.removeAttribute('data-ff-required-suspended');
+              el.required = true;
+            }
+          } else {
+            el.removeAttribute('data-ff-keep-required');
+          }
+        });
+      });
+    }
+
     function syncAllColors(root) {
       COLOR_TITLES.forEach((title) => {
         const select = root.querySelector('[data-ff-826m-color-select="' + title + '"]');
@@ -470,8 +521,10 @@
       populateColorSelects(root);
       if (certified) applyCertifiedOptions(root);
       hideBcpoFields(certified);
+      markMirroredProxies(certified);
       ensureHiddenPropertyInputs(root, certified);
       if (certified) syncAllColors(root);
+      if (window.FFHiddenRequired) window.FFHiddenRequired.sync();
     }
 
     function currentMode(root) {

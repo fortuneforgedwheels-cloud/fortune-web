@@ -17,10 +17,12 @@
   }
 
   function isChromeValue(value) {
-    return String(value || '')
+    var cleaned = String(value || '')
       .replace(/\s*\(\+\$?\d+.*?\)\s*$/i, '')
       .trim()
-      .toLowerCase() === 'chrome';
+      .toLowerCase();
+    // Match Chrome, Triple Chrome, Black Chrome, 24K Gold Chrome, etc.
+    return /\bchrome\b/.test(cleaned);
   }
 
   function patchVirtualOptions(data) {
@@ -28,12 +30,14 @@
     var changed = false;
     data.virtual_options.forEach(function (vo) {
       var title = normalizeTitle(vo && vo.title);
-      if (title !== 'FACE COLOR' && title !== 'RING COLOR') return;
+      if (title !== 'FACE COLOR' && title !== 'RING COLOR' && title !== 'COLOR') return;
+      var freeRing = title === 'RING COLOR' && window.FF_BEADLOCK_FREE_CHROME_RING;
       (vo.values || []).forEach(function (value) {
         if (!value || typeof value !== 'object') return;
-        if (String(value.key || '').toLowerCase() !== 'chrome') return;
-        if (String(value.price) === CHROME_PRICE) return;
-        value.price = CHROME_PRICE;
+        if (!isChromeValue(value.key)) return;
+        var nextPrice = freeRing ? '0' : CHROME_PRICE;
+        if (String(value.price) === nextPrice) return;
+        value.price = nextPrice;
         changed = true;
       });
     });
@@ -113,7 +117,9 @@
   function chromeSelectionCount() {
     var count = 0;
     if (isChromeValue(readColorValue('FACE COLOR'))) count += 1;
-    if (isChromeValue(readColorValue('RING COLOR'))) count += 1;
+    if (!window.FF_BEADLOCK_FREE_CHROME_RING && isChromeValue(readColorValue('RING COLOR'))) count += 1;
+    if (isChromeValue(readColorValue('COLOR'))) count += 1;
+    if (isChromeValue(readColorValue('FINISH'))) count += 1;
     return count;
   }
 
@@ -275,6 +281,11 @@
     return out;
   }
 
+  function isBeadlockLine(item) {
+    var blob = [item.handle, item.product_title, item.product_type, item.title, item.url].join(' ');
+    return blob.toUpperCase().indexOf('BEADLOCK') !== -1;
+  }
+
   function expectedChromeFromCart(items) {
     var expected = 0;
     (items || []).forEach(function (item) {
@@ -283,7 +294,9 @@
       if (item.product_id && config().productId && String(item.product_id) === String(config().productId)) return;
       var props = propertyMap(item);
       if (isChromeValue(props['FACE COLOR'])) expected += 1;
-      if (isChromeValue(props['RING COLOR'])) expected += 1;
+      if (isChromeValue(props['RING COLOR']) && !isBeadlockLine(item)) expected += 1;
+      if (isChromeValue(props['COLOR'])) expected += 1;
+      if (isChromeValue(props['FINISH'])) expected += 1;
     });
     return expected;
   }
