@@ -40,6 +40,10 @@
 .ff-g8x__tile:hover {
   border-color: #b5b5b8;
 }
+/* Clicks always land on the button, never a child (img/label), so selection is reliable. */
+.ff-g8x__tile * {
+  pointer-events: none;
+}
 .ff-g8x__tile.is-selected {
   border-color: #0a0a0a;
   box-shadow: 0 0 0 1px #0a0a0a;
