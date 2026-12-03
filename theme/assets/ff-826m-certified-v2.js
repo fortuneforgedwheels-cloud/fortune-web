@@ -279,15 +279,29 @@
       return wrapper.querySelector('select, .bcpo-dd, .bcpo-select');
     }
 
+    function isExtraColor(value) {
+      const root = getRoot();
+      if (!root) return false;
+      return extraFaceRingColors(root).indexOf(value) !== -1;
+    }
+
     function syncColorToBcpo(title, value) {
       const field = findBcpoSelectByTitle(title);
       if (!field || !value) return false;
 
       if (field.tagName === 'SELECT') {
         const options = Array.from(field.options);
-        const match =
+        let match =
           options.find((opt) => opt.value === value || opt.text.trim() === value) ||
           options.find((opt) => opt.value.includes(value) || opt.text.includes(value));
+        if (!match && isExtraColor(value)) {
+          // Panel-only choices (e.g. "Match OEM ...") are not BCPO values; add them so the
+          // hidden BCPO select carries the choice into the line-item properties.
+          match = document.createElement('option');
+          match.value = value;
+          match.textContent = value;
+          field.appendChild(match);
+        }
         if (!match) return false;
         if (field.value !== match.value) {
           field.value = match.value;
@@ -447,6 +461,24 @@
       });
     }
 
+    function markMirroredProxies(certified) {
+      COLOR_TITLES.forEach((title) => {
+        const wrapper = findBcpoWrapperByTitle(title);
+        if (!wrapper) return;
+        wrapper.querySelectorAll('select, input, textarea').forEach((el) => {
+          if (certified) {
+            el.setAttribute('data-ff-keep-required', '1');
+            if (el.hasAttribute('data-ff-required-suspended')) {
+              el.removeAttribute('data-ff-required-suspended');
+              el.required = true;
+            }
+          } else {
+            el.removeAttribute('data-ff-keep-required');
+          }
+        });
+      });
+    }
+
     function syncAllColors(root) {
       COLOR_TITLES.forEach((title) => {
         const select = root.querySelector('[data-ff-826m-color-select="' + title + '"]');
@@ -489,8 +521,10 @@
       populateColorSelects(root);
       if (certified) applyCertifiedOptions(root);
       hideBcpoFields(certified);
+      markMirroredProxies(certified);
       ensureHiddenPropertyInputs(root, certified);
       if (certified) syncAllColors(root);
+      if (window.FFHiddenRequired) window.FFHiddenRequired.sync();
     }
 
     function currentMode(root) {

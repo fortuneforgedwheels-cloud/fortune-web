@@ -430,6 +430,17 @@
     return true;
   }
 
+  // Products with split options (FRONT/REAR WIDTH, FRONT/REAR OFFSET) have more tech
+  // selects than findOptionSelects() classifies; default them like the single ones.
+  function defaultAllTechSelects() {
+    qsa(document, 'select[name^="properties["]').forEach(function (sel) {
+      if (sel.closest('[data-ff-pdp-config]')) return;
+      if (!/width|offset|lug/i.test(sel.getAttribute('name') || '')) return;
+      if (String(sel.value || '').trim()) return;
+      setSelectValue(sel, PLUG);
+    });
+  }
+
   function setWrapperHidden(el, hidden) {
     if (!el) return;
     var wrap =
@@ -626,6 +637,7 @@
       setSelectValue(opts.width, PLUG);
       setSelectValue(opts.offset, PLUG);
       setSelectValue(opts.lug, PLUG);
+      defaultAllTechSelects();
       setWrapperHidden(opts.width, true);
       setWrapperHidden(opts.offset, true);
       setWrapperHidden(opts.lug, true);
@@ -1153,6 +1165,7 @@
       setSelectValue(opts.width, PLUG);
       setSelectValue(opts.offset, PLUG);
       setSelectValue(opts.lug, PLUG);
+      defaultAllTechSelects();
       syncFinishToNative();
       ensureLeadTimeSelected();
       syncBcpoVehicleField(formatVehicle(state.vehicle));

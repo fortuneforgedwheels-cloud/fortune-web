@@ -58,6 +58,8 @@
   <script src="{{ 'ff-bcpo-chrome-surcharge.js' | asset_url }}"></script>
 {%- endif -%}
 
+<script src="{{ 'ff-hidden-required-guard.js' | asset_url }}" defer></script>
+
 {%- liquid
     assign current_variant = product.selected_or_first_available_variant
     assign variantCount = product.variants | size
