@@ -32,12 +32,12 @@
 .ff-quote-cta--product .ff-quote-cta__btn {
   width: 100%;
   background: transparent;
-  color: #111;
-  border-color: #111;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.72);
 }
 .ff-quote-cta--product .ff-quote-cta__btn:hover {
-  background: #111;
-  color: #fff;
+  background: #fff;
+  color: #111;
 }
 @media (max-width: 749px) {
   .ff-quote-cta { justify-content: stretch; }
