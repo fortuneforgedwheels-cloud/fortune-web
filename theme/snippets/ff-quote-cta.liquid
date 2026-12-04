@@ -1,7 +1,6 @@
 {%- comment -%}
-  FF Get Quote CTA — reusable button that deep-links to the Build My Quote flow (/#order).
-  Params (optional): label, link, align (left|center|right, default right)
-  Do NOT render on product pages.
+  FF Get Quote CTA — button to the custom quote page (/pages/get-quote).
+  Params (optional): label, link, align (left|center|right|product, default right)
 {%- endcomment -%}
 {{ 'ff-quote-cta.css' | asset_url | stylesheet_tag }}
 {%- assign q_label = label | default: 'Get Quote' -%}
