@@ -1,0 +1,58 @@
+{%- comment -%}
+  FF Hero Contact Bar — contact/info bar under the hero (replaces shop-by-vehicle bar).
+  Params (all optional, fall back to defaults):
+    show, email, phone, phone_href, hours, button_label, button_link
+{%- endcomment -%}
+{{ 'ff-hero-contact-bar.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign cb_show = show
+  if show == blank and show != false
+    assign cb_show = true
+  endif
+  assign cb_email = email | default: 'support@fortuneforgedwheels.com'
+  assign cb_phone = phone | default: '+1.760.998.8686'
+  assign cb_phone_href = phone_href | default: '+17609988686'
+  assign cb_hours = hours | default: 'Mon–Fri 9 a.m.–5 p.m. PST'
+  assign cb_btn_label = button_label | default: 'Browse Collection'
+  assign cb_btn_link = button_link | default: '/pages/wheel-collection'
+  assign cb_quote_label = quote_label | default: 'Get Quote'
+  assign cb_quote_link = quote_link | default: '/pages/get-quote'
+-%}
+
+{%- if cb_show -%}
+  <section class="ff-contact-bar" data-ff-contact-bar>
+    <div class="ff-contact-bar__inner">
+      <div class="ff-contact-bar__info">
+        {%- if cb_email != blank -%}
+          <div class="ff-contact-bar__item">
+            <span class="ff-contact-bar__label">Email</span>
+            <a class="ff-contact-bar__value" href="mailto:{{ cb_email }}">{{ cb_email }}</a>
+          </div>
+        {%- endif -%}
+        {%- if cb_hours != blank -%}
+          <div class="ff-contact-bar__item">
+            <span class="ff-contact-bar__label">Hours</span>
+            <span class="ff-contact-bar__value">{{ cb_hours }}</span>
+          </div>
+        {%- endif -%}
+        {%- if cb_phone != blank -%}
+          <div class="ff-contact-bar__item">
+            <span class="ff-contact-bar__label">Phone</span>
+            <a class="ff-contact-bar__value" href="tel:{{ cb_phone_href }}">{{ cb_phone }}</a>
+          </div>
+        {%- endif -%}
+      </div>
+      {%- if cb_btn_label != blank or cb_quote_label != blank -%}
+        <div class="ff-contact-bar__cta">
+          {%- if cb_btn_label != blank and cb_btn_link != blank -%}
+            <a class="ff-contact-bar__btn" href="{{ cb_btn_link }}">{{ cb_btn_label }}</a>
+          {%- endif -%}
+          {%- if cb_quote_label != blank and cb_quote_link != blank -%}
+            <a class="ff-contact-bar__btn ff-contact-bar__btn--quote" href="{{ cb_quote_link }}">{{ cb_quote_label }}</a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </section>
+{%- endif -%}

@@ -25,6 +25,8 @@
   endif
 -%}
 {%- if ff_is_fullset_priced -%}
+  {%- comment -%} NEW monoblock-only button layout. Delete the next line to reverse site-wide. {%- endcomment -%}
+  {%- if ff_wheel_kind == 'monoblock' -%}{{ 'ff-monoblock-config-layout.css' | asset_url | stylesheet_tag }}{%- endif -%}
   {%- liquid
     assign ff_diams = ''
     for option in product.options_with_values
@@ -56,6 +58,14 @@
           <strong>Customize my specs</strong>
           <em>Enter your own front and rear diameter, width, and offset if you already know exact specs.</em>
         </button>
+        {%- comment -%} FF: Fortune Certified Specs option, F-359 only. Remove this block to reverse. {%- endcomment -%}
+        {%- if product.handle == 'f-359' -%}
+        <button type="button" class="ff-pdp-config__path-btn" data-ff-path="certified">
+          <span class="ff-pdp-config__path-badge">Certified</span>
+          <strong>Fortune Certified Specs</strong>
+          <em>18&times;10.5 ET22, squared &mdash; our certified flush fitment for the BMW E9X M3. Just pick your finish.</em>
+        </button>
+        {%- endif -%}
       </div>
     </div>
 
@@ -167,6 +177,17 @@
         <p class="ff-pdp-config__error" data-ff-custom-error hidden>Select complete front and rear diameter, width, and offset.</p>
         <p class="ff-pdp-config__helper">These are customer-requested specifications and will be reviewed before production.</p>
       </div>
+
+      {%- comment -%} FF: Fortune Certified Specs panel, F-359 only. Remove this block to reverse. {%- endcomment -%}
+      {%- if product.handle == 'f-359' -%}
+      <div class="ff-pdp-config__section" data-ff-certified-panel hidden>
+        <p class="ff-pdp-config__eyebrow">Fortune Certified Specs</p>
+        <div class="ff-pdp-config__reassure">
+          <strong>Certified fitment locked &mdash; BMW E9X M3</strong>
+          All four wheels are built to our certified flush spec: 18&times;10.5 ET22, squared. Choose your finish below and confirm your vehicle.
+        </div>
+      </div>
+      {%- endif -%}
 
       {%- comment -%} SHARED: finish + center cap (in-flow). Two-piece gets Face / Lip / Hardware. {%- endcomment -%}
       <div class="ff-pdp-config__section" data-ff-finish-panel>

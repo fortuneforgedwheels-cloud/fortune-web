@@ -11,7 +11,7 @@
   assign ff_hide_public_pdp = false
   if product.tags contains 'ff-hide-catalog'
     assign ff_hide_public_pdp = true
-  elsif product.handle == 'chrome-finish-surcharge' or product.handle == 'exclusive-deals-full-set' or product.handle == '1998-bmw-m3'
+  elsif product.handle contains 'chrome-finish-surcharge' or product.handle == 'exclusive-deals-full-set' or product.handle == '1998-bmw-m3'
     assign ff_hide_public_pdp = true
   endif
 -%}
@@ -28,6 +28,14 @@
   <noscript><meta http-equiv="refresh" content="0;url={{ ff_redirect }}"></noscript>
   <p class="visually-hidden">This product is not available in the public catalog.</p>
 {%- else -%}
+
+{%- liquid
+  assign ff_tags_joined = product.tags | join: ','
+  assign ff_beadlock_blob = product.title | append: ' ' | append: product.handle | append: ' ' | append: product.type | append: ' ' | append: ff_tags_joined | upcase
+-%}
+{%- if ff_beadlock_blob contains 'BEADLOCK' -%}
+  <script>window.FF_BEADLOCK_FREE_CHROME_RING = true;</script>
+{%- endif -%}
 
 {%- liquid
   assign ff_load_chrome_surcharge = false
@@ -711,8 +719,11 @@
                                                 use_variant: true,
                                                 price_class: 'price--large'
                                             -%}
+                                            {%- render 'ff-set-note', product: product -%}
                                             {%- render 'ff-pdp-confidence', product: product -%}
                                             {%- render 'ff-pdp-configurator', product: product, section: section -%}
+                                            {%- comment -%} FF: G8X beadlock design selector (product-scoped; renders only for that handle). {%- endcomment -%}
+                                            {%- render 'ff-g8x-beadlock-designs', product: product, form_id: ff_826m_form_id -%}
                                         </div>
                                     {%- when 'promotion' -%}
                                         {%- liquid
@@ -940,7 +951,8 @@
                                                 assign customization_option_2 = settings.customization_option_2
                                             endif
                                             if show_dynamic_checkout
-                                                assign show_global_checkbox = settings.show_global_checkbox
+                                                # FF: TOS agree checkbox removed from product pages per owner (replaced by ff-set-note). To restore, revert to: settings.show_global_checkbox
+                                                assign show_global_checkbox = false
                                                 if show_global_checkbox
                                                     assign has_global_checkbox = false
                                                     assign global_checkbox_show = settings.global_checkbox_show
@@ -1102,6 +1114,7 @@
                                                         </div>
                                                     {%- endif -%}
                                                 </div>
+                                                {%- render 'ff-quote-cta', label: 'Get a custom quote', link: '/pages/get-quote', align: 'product' -%}
                                             {%- endform -%}
                                         </product-form>
                                     {%- when 'notify_form' -%}
@@ -1536,6 +1549,10 @@
 {%- if product_image_popup == 'default' -%}
     <script src="{{ 'modal.js' | asset_url }}" defer></script>
 {%- endif -%}
+
+{%- comment -%} FF: PDP decor process steps + "more from this series" rail. Remove these two renders to reverse. {%- endcomment -%}
+{% render 'ff-order-steps' %}
+{% render 'ff-series-rail', product: product %}
 
 {% render 'schema',
     product: product

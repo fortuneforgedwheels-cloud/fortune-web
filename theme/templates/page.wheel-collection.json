@@ -1,0 +1,47 @@
+{
+  "sections": {
+    "main": {
+      "type": "ff-wheel-collection",
+      "blocks": {
+        "series_monoblock": {
+          "type": "series",
+          "settings": {
+            "label": "Monoblock",
+            "collection": "monoblock-wheels",
+            "description": "One-piece forged precision. Aerospace-grade 6061-T6 aluminum forged from a single billet for maximum rigidity, minimal weight, and uncompromising performance."
+          }
+        },
+        "series_twopiece": {
+          "type": "series",
+          "settings": {
+            "label": "Two-Piece",
+            "collection": "two-piece-wheels",
+            "description": "Forged face and barrel joined for a fully bespoke build — custom widths, offsets, step lips, and hardware tailored to your exact fitment."
+          }
+        },
+        "series_beadlock": {
+          "type": "series",
+          "settings": {
+            "label": "Beadlock",
+            "collection": "beadlock-wheels",
+            "description": "True functional beadlock construction for the street and strip — brake-clearing fitments engineered to put the power down."
+          }
+        }
+      },
+      "block_order": [
+        "series_monoblock",
+        "series_twopiece",
+        "series_beadlock"
+      ],
+      "settings": {
+        "heading": "Wheel Collection",
+        "subheading": "Precision forged monoblock, two-piece, and beadlock wheels, built to order for your exact car. Choose a design to see pricing and start your build.",
+        "all_label": "All",
+        "show_search": true,
+        "show_sort": true,
+        "search_placeholder": "Find a model"
+      }
+    }
+  },
+  "order": ["main"]
+}
