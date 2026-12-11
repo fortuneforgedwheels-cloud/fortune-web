@@ -260,15 +260,29 @@
       return wrapper.querySelector('select, .bcpo-dd, .bcpo-select');
     }
 
+    function isExtraColor(value) {
+      const root = getRoot();
+      if (!root) return false;
+      return extraFaceRingColors(root).indexOf(value) !== -1;
+    }
+
     function syncColorToBcpo(title, value) {
       const field = findBcpoSelectByTitle(title);
       if (!field || !value) return false;
 
       if (field.tagName === 'SELECT') {
         const options = Array.from(field.options);
-        const match =
+        let match =
           options.find((opt) => opt.value === value || opt.text.trim() === value) ||
           options.find((opt) => opt.value.includes(value) || opt.text.includes(value));
+        if (!match && isExtraColor(value)) {
+          // Product-only extras (e.g. CT5-V "Satin Graphite OEM", S650 "Match OEM ...")
+          // are not always in BCPO; inject so the choice reaches line-item properties.
+          match = document.createElement('option');
+          match.value = value;
+          match.textContent = value;
+          field.appendChild(match);
+        }
         if (!match) return false;
         if (field.value !== match.value) {
           field.value = match.value;
