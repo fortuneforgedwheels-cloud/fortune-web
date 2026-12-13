@@ -461,6 +461,29 @@
       var save = contactState(root.querySelector('[data-v2-save]'));
       if (next) next.disabled = !(state.style && state.design && save.ok);
       paintSummary();
+      syncPostedEmail();
+    }
+
+    function emailForPost() {
+      var quote = contactState(saveBox);
+      var emailValue = quote.method === 'email' ? normEmail(quote.email) : (validEmail(quote.email) ? normEmail(quote.email) : '');
+      if (!validEmail(emailValue)) emailValue = normEmail(fallbackEmail);
+      return { quote: quote, emailValue: emailValue };
+    }
+
+    function syncPostedEmail() {
+      if (!form) return '';
+      var field = form.querySelector('[data-v2-posted-email]');
+      var packed = emailForPost();
+      if (!field || !validEmail(packed.emailValue)) return packed.emailValue;
+      var quote = packed.quote;
+      var userEmail = validEmail(quote.email) ? normEmail(quote.email) : '';
+      if (quote.method === 'email') {
+        if (userEmail) field.value = userEmail;
+      } else {
+        field.value = userEmail || packed.emailValue;
+      }
+      return field.value;
     }
 
     function setStep(n) {
@@ -762,15 +785,15 @@
 
     if (form) {
       form.addEventListener('submit', function (event) {
-        if (!validateQuote()) {
+        var packed = emailForPost();
+        var quote = packed.quote;
+        var emailValue = packed.emailValue;
+        if (!validateQuote() || !validEmail(emailValue)) {
           event.preventDefault();
           return;
         }
-        var quote = contactState(saveBox);
-        var emailValue = quote.method === 'email' ? quote.email : (validEmail(quote.email) ? quote.email : '');
+        syncPostedEmail();
         var phoneValue = quote.method === 'phone' ? quote.phone : (validPhone(quote.phone) ? quote.phone : '');
-        if (!emailValue) emailValue = fallbackEmail;
-        var hiddenEmail = form.querySelector('[data-v2-hidden-email]');
         var hiddenPhone = form.querySelector('[data-v2-hidden-phone]');
         var hiddenVehicle = form.querySelector('[data-v2-hidden-vehicle]');
         var hiddenStyle = form.querySelector('[data-v2-hidden-style]');
@@ -778,7 +801,6 @@
         var hiddenTimeline = form.querySelector('[data-v2-hidden-timeline]');
         var hiddenMethod = form.querySelector('[data-v2-hidden-method]');
         var hiddenBody = form.querySelector('[data-v2-hidden-body]');
-        if (hiddenEmail) hiddenEmail.value = emailValue;
         if (hiddenPhone) hiddenPhone.value = phoneValue;
         if (hiddenVehicle) hiddenVehicle.value = vehicleLabel();
         if (hiddenStyle) hiddenStyle.value = state.style;
@@ -802,7 +824,7 @@
         state.submitted = true;
         storeMatch(quote.method, quote.email, phoneValue);
         postWebhook('submitted', true);
-      });
+      }, true);
     }
 
     var leaveSentAt = 0;
@@ -852,6 +874,13 @@
 
     if (root.querySelector('[data-ff-quote-success]')) {
       state.submitted = true;
+      setStep(3);
+    } else if (root.querySelector('[data-v2-form-error]')) {
+      var postedEmail = form && form.querySelector('[data-v2-posted-email]');
+      var visibleEmail = saveBox && saveBox.querySelector('[data-email]');
+      if (postedEmail && visibleEmail && validEmail(postedEmail.value) && normEmail(postedEmail.value) !== normEmail(fallbackEmail) && !visibleEmail.value) {
+        visibleEmail.value = postedEmail.value;
+      }
       setStep(3);
     } else {
       setStep(1);

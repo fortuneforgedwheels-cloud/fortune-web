@@ -21,7 +21,7 @@
   id="quote-v2-{{ section.id }}"
   data-ff-v2
   data-webhook="{{ section.settings.webhook_url | escape }}"
-  data-fallback-email="{{ section.settings.fallback_email | escape }}"
+  data-fallback-email="{{ section.settings.fallback_email | default: 'Fortuneforgedwheels@gmail.com' | escape }}"
   data-price-monoblock="{{ ff_mono }}"
   data-price-twopiece="{{ ff_two }}"
   data-price-beadlock="{{ ff_bead }}"
@@ -187,7 +187,7 @@
           </div>
         {%- endif -%}
         {%- if form.errors -%}
-          <div class="ff-v2__error" role="alert">{{ form.errors | default_errors }}</div>
+          <div class="ff-v2__error" data-v2-form-error role="alert">{{ form.errors | default_errors }}</div>
         {%- endif -%}
 
         <input type="hidden" name="contact[form_name]" value="Fortune Forged Build Quote">
@@ -197,7 +197,8 @@
         <input type="hidden" name="contact[design]" data-v2-hidden-design value="">
         <input type="hidden" name="contact[timeline]" data-v2-hidden-timeline value="">
         <input type="hidden" name="contact[contact_method]" data-v2-hidden-method value="">
-        <input type="hidden" name="contact[email]" data-v2-hidden-email value="">
+        {%- comment -%} Shopify only accepts contact[email] from type="email". Step 2 collects the address; this field is what gets posted. {%- endcomment -%}
+        <input type="email" class="ff-v2__posted-email" name="contact[email]" data-v2-posted-email autocomplete="off" tabindex="-1" aria-hidden="true" value="{% if form.email %}{{ form.email | escape }}{% endif %}">
         <input type="hidden" name="contact[phone]" data-v2-hidden-phone value="">
         <input type="hidden" name="contact[body]" data-v2-hidden-body value="">
 
