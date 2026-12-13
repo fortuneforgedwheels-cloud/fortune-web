@@ -805,7 +805,13 @@
       if (document.visibilityState === 'hidden') onLeave();
     });
 
-    fetch(root.dataset.vehiclesUrl, { credentials: 'same-origin' })
+    function absUrl(url) {
+      if (!url) return url;
+      if (url.indexOf('//') === 0) return window.location.protocol + url;
+      return url;
+    }
+
+    fetch(absUrl(root.dataset.vehiclesUrl), { credentials: 'same-origin' })
       .then(function (res) { return res.json(); })
       .then(loadVehicles)
       .catch(function () {
@@ -814,7 +820,7 @@
         syncOther();
       });
 
-    fetch(root.dataset.designsUrl, { credentials: 'same-origin' })
+    fetch(absUrl(root.dataset.designsUrl), { credentials: 'same-origin' })
       .then(function (res) { return res.json(); })
       .then(function (data) {
         catalog = (data && data.designs) || [];
