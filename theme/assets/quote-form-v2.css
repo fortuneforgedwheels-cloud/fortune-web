@@ -302,6 +302,10 @@
   line-height: 1.45;
 }
 
+.ff-v2__extra {
+  margin-top: 16px;
+}
+
 .ff-v2__details {
   margin-top: 16px;
   border-top: 1px solid var(--ff-line);

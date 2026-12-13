@@ -258,19 +258,10 @@
           <button type="button" class="ff-v2__second" data-add-second>+ Add a second way to reach me (optional)</button>
         </div>
 
-        <details class="ff-v2__details">
-          <summary>Add details (optional)</summary>
-          <div class="ff-v2__fields">
-            <div>
-              <label class="ff-v2__label" for="ff-v2-finish-{{ section.id }}">Finish</label>
-              <input class="ff-v2__input" id="ff-v2-finish-{{ section.id }}" data-v2-finish type="text" autocomplete="off">
-            </div>
-            <div>
-              <label class="ff-v2__label" for="ff-v2-notes-{{ section.id }}">Additional notes</label>
-              <textarea class="ff-v2__textarea" id="ff-v2-notes-{{ section.id }}" data-v2-notes rows="4"></textarea>
-            </div>
-          </div>
-        </details>
+        <div class="ff-v2__extra">
+          <label class="ff-v2__label" for="ff-v2-details-{{ section.id }}">Specs, color, finish, or anything else (optional)</label>
+          <input class="ff-v2__input" id="ff-v2-details-{{ section.id }}" data-v2-details type="text" name="contact[details]" autocomplete="off" placeholder="Optional">
+        </div>
 
         <div class="ff-v2__sticky">
           <button type="submit" class="ff-v2__btn ff-v2__btn--full">Get My Custom Quote</button>

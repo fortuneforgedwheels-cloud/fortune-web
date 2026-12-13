@@ -298,8 +298,7 @@
     var moreBtn = root.querySelector('[data-v2-more]');
     var nameEl = root.querySelector('[data-v2-name]');
     var nameError = root.querySelector('[data-v2-name-error]');
-    var finishEl = root.querySelector('[data-v2-finish]');
-    var notesEl = root.querySelector('[data-v2-notes]');
+    var detailsEl = root.querySelector('[data-v2-details]');
     var form = root.querySelector('form');
 
     function setText(sel, value) {
@@ -570,6 +569,7 @@
         phone: contact.method === 'phone' ? contact.phone : (contact.phone || ''),
         name: nameEl ? nameEl.value.trim() : '',
         timeline: state.timeline,
+        details: detailsEl ? detailsEl.value.trim() : '',
         timestamp: new Date().toISOString(),
         utm: captureUtm(),
         form_version: 'v2',
@@ -805,8 +805,7 @@
             'Preferred contact: ' + quote.method,
             'Email: ' + (quote.email || ''),
             'Phone: ' + (phoneValue || ''),
-            'Finish: ' + ((finishEl && finishEl.value.trim()) || ''),
-            'Notes: ' + ((notesEl && notesEl.value.trim()) || '')
+            'Details: ' + ((detailsEl && detailsEl.value.trim()) || '')
           ];
           hiddenBody.value = lines.join('\n');
         }
