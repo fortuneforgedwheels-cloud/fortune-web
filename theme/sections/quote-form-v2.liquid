@@ -130,9 +130,15 @@
               aria-pressed="false"
               {{ block.shopify_attributes }}
             >
-              {%- if block.settings.image != blank -%}
+              {%- liquid
+                assign ff_design_image = block.settings.image
+                if ff_design_image == blank and block.settings.product != blank
+                  assign ff_design_image = block.settings.product.featured_image
+                endif
+              -%}
+              {%- if ff_design_image != blank -%}
                 {{
-                  block.settings.image
+                  ff_design_image
                   | image_url: width: 640
                   | image_tag:
                     class: 'ff-v2__design-img',
@@ -319,7 +325,8 @@
             { "value": "Beadlock", "label": "Beadlock" }
           ]
         },
-        { "type": "image_picker", "id": "image", "label": "Wheel image", "info": "Upload the photo for this design box." }
+        { "type": "product", "id": "product", "label": "Product listing" },
+        { "type": "image_picker", "id": "image", "label": "Wheel image", "info": "Optional. Replaces the product listing photo for this box." }
       ]
     }
   ],

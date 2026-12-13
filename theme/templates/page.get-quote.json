@@ -73,7 +73,8 @@
           "settings": {
             "name": "F-05SR",
             "wheel_type": "Monoblock",
-            "image": ""
+            "image": "",
+            "product": "f-05sr"
           }
         },
         "design_f_05x_1": {
@@ -81,7 +82,8 @@
           "settings": {
             "name": "F-05X",
             "wheel_type": "Monoblock",
-            "image": ""
+            "image": "",
+            "product": "f-05x"
           }
         },
         "design_f_07r_2": {
@@ -89,7 +91,8 @@
           "settings": {
             "name": "F-07R",
             "wheel_type": "Monoblock",
-            "image": ""
+            "image": "",
+            "product": "ff-s10r"
           }
         },
         "design_f_01s_3": {
@@ -97,7 +100,8 @@
           "settings": {
             "name": "F-01S",
             "wheel_type": "Monoblock",
-            "image": ""
+            "image": "",
+            "product": "ff-s10"
           }
         },
         "design_f_359_4": {
@@ -105,7 +109,8 @@
           "settings": {
             "name": "F-359",
             "wheel_type": "Monoblock",
-            "image": ""
+            "image": "",
+            "product": "f-359"
           }
         },
         "design_f_04s_5": {
@@ -113,7 +118,8 @@
           "settings": {
             "name": "F-04S",
             "wheel_type": "Monoblock",
-            "image": ""
+            "image": "",
+            "product": "f-04s"
           }
         },
         "design_f11_r_6": {
@@ -121,7 +127,8 @@
           "settings": {
             "name": "F11-R",
             "wheel_type": "Monoblock",
-            "image": ""
+            "image": "",
+            "product": "f11-r"
           }
         },
         "design_f12_r_7": {
@@ -129,7 +136,8 @@
           "settings": {
             "name": "F12-R",
             "wheel_type": "Monoblock",
-            "image": ""
+            "image": "",
+            "product": "f12-r"
           }
         },
         "design_f_826_8": {
@@ -137,7 +145,8 @@
           "settings": {
             "name": "F-826",
             "wheel_type": "Monoblock",
-            "image": ""
+            "image": "",
+            "product": "forged-g8x-oem-style"
           }
         },
         "design_ff_06_9": {
@@ -145,7 +154,8 @@
           "settings": {
             "name": "FF-06",
             "wheel_type": "Monoblock",
-            "image": ""
+            "image": "",
+            "product": "ff-06"
           }
         },
         "design_f_827_10": {
@@ -153,7 +163,8 @@
           "settings": {
             "name": "F-827",
             "wheel_type": "Monoblock",
-            "image": ""
+            "image": "",
+            "product": "827m-cs-style"
           }
         },
         "design_style_21_11": {
@@ -161,7 +172,8 @@
           "settings": {
             "name": "Style 21",
             "wheel_type": "Monoblock",
-            "image": ""
+            "image": "",
+            "product": "style-21-oem"
           }
         },
         "design_1000m_styled_12": {
@@ -169,7 +181,8 @@
           "settings": {
             "name": "1000M Styled",
             "wheel_type": "Monoblock",
-            "image": ""
+            "image": "",
+            "product": "1000m-styled"
           }
         },
         "design_992_gt3_styled_13": {
@@ -177,7 +190,8 @@
           "settings": {
             "name": "992 GT3 Styled",
             "wheel_type": "Monoblock",
-            "image": ""
+            "image": "",
+            "product": "992-gt3-styled"
           }
         },
         "design_aero_2_14": {
@@ -185,7 +199,8 @@
           "settings": {
             "name": "Aero 2",
             "wheel_type": "Monoblock",
-            "image": ""
+            "image": "",
+            "product": "aero-2"
           }
         },
         "design_fsr_10_15": {
@@ -193,7 +208,8 @@
           "settings": {
             "name": "FSR-10",
             "wheel_type": "2-Piece",
-            "image": ""
+            "image": "",
+            "product": "fsr-10"
           }
         },
         "design_fsr_11_16": {
@@ -201,7 +217,8 @@
           "settings": {
             "name": "FSR-11",
             "wheel_type": "2-Piece",
-            "image": ""
+            "image": "",
+            "product": "fsr-11"
           }
         },
         "design_fsr_12_17": {
@@ -209,7 +226,8 @@
           "settings": {
             "name": "FSR-12",
             "wheel_type": "2-Piece",
-            "image": ""
+            "image": "",
+            "product": "fsr-12"
           }
         },
         "design_ff_rs_18": {
@@ -217,7 +235,8 @@
           "settings": {
             "name": "FF-RS",
             "wheel_type": "2-Piece",
-            "image": ""
+            "image": "",
+            "product": "ff-rs"
           }
         },
         "design_ff_99_19": {
@@ -233,7 +252,8 @@
           "settings": {
             "name": "FF-5",
             "wheel_type": "2-Piece",
-            "image": ""
+            "image": "",
+            "product": "ff-5"
           }
         },
         "design_f_s3r_21": {
@@ -241,7 +261,8 @@
           "settings": {
             "name": "F-S3R",
             "wheel_type": "2-Piece",
-            "image": ""
+            "image": "",
+            "product": "f-s3r"
           }
         },
         "design_ff_rs_beadlock_22": {
@@ -249,7 +270,8 @@
           "settings": {
             "name": "FF-RS Beadlock",
             "wheel_type": "Beadlock",
-            "image": ""
+            "image": "",
+            "product": "ff-rs-beadlocks"
           }
         },
         "design_ff_99_beadlock_23": {
@@ -257,7 +279,8 @@
           "settings": {
             "name": "FF-99 Beadlock",
             "wheel_type": "Beadlock",
-            "image": ""
+            "image": "",
+            "product": "ff-99-beadlocks"
           }
         },
         "design_ff_06_beadlock_24": {
@@ -265,7 +288,8 @@
           "settings": {
             "name": "FF-06 Beadlock",
             "wheel_type": "Beadlock",
-            "image": ""
+            "image": "",
+            "product": "ff-06-beadlock-pair"
           }
         },
         "design_f_826_beadlock_25": {
@@ -273,7 +297,8 @@
           "settings": {
             "name": "F-826 Beadlock",
             "wheel_type": "Beadlock",
-            "image": ""
+            "image": "",
+            "product": "g80-g82-beadlock"
           }
         },
         "design_f_827_beadlock_26": {
@@ -281,7 +306,8 @@
           "settings": {
             "name": "F-827 Beadlock",
             "wheel_type": "Beadlock",
-            "image": ""
+            "image": "",
+            "product": "g8x-827-cs-style-beadlocks"
           }
         },
         "design_ff_89_beadlock_27": {
