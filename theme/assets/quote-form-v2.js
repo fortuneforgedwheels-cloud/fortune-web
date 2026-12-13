@@ -318,8 +318,8 @@
 
     function priceLabel() {
       if (!state.style || !prices[state.style]) return '—';
-      var suffix = state.style === 'Beadlock' ? ' / pair' : '';
-      return 'From ' + money(prices[state.style]) + suffix;
+      if (state.style === 'Beadlock') return 'From ' + money(prices.Beadlock) + ' / pair';
+      return 'Full sets starting at ' + money(prices[state.style]);
     }
 
     function paintSummary() {
@@ -408,30 +408,43 @@
       syncOther();
     }
 
+    var blockDesigns = designsEl && designsEl.querySelector('[data-design-type]');
+
     function renderDesigns() {
       if (!designsEl) return;
-      designsEl.innerHTML = '';
-      var list = catalog.filter(function (item) { return item.type === state.style; });
-      list.forEach(function (item) {
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'ff-v2__design' + (state.design === item.name ? ' is-selected' : '');
-        btn.setAttribute('aria-pressed', state.design === item.name ? 'true' : 'false');
-        btn.dataset.design = item.name;
-        btn.innerHTML = wheelSvg(item.art) + '<span class="ff-v2__design-name"></span>';
-        btn.querySelector('.ff-v2__design-name').textContent = item.name;
-        btn.addEventListener('click', function () {
-          state.design = item.name;
-          renderDesigns();
-          markSpecials();
-          syncStep2();
+      if (!blockDesigns) {
+        designsEl.innerHTML = '';
+        catalog.filter(function (item) { return item.type === state.style; }).forEach(function (item) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ff-v2__design';
+          btn.dataset.design = item.name;
+          btn.dataset.designType = item.type;
+          btn.innerHTML = wheelSvg(item.art) + '<span class="ff-v2__design-name"></span>';
+          btn.querySelector('.ff-v2__design-name').textContent = item.name;
+          designsEl.appendChild(btn);
         });
-        designsEl.appendChild(btn);
+      }
+      var matches = [];
+      designsEl.querySelectorAll('[data-design]').forEach(function (btn) {
+        var name = btn.getAttribute('data-design');
+        var type = btn.getAttribute('data-design-type');
+        var on = name === state.design;
+        btn.classList.toggle('is-selected', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        if (!state.style || type !== state.style) {
+          btn.hidden = true;
+          return;
+        }
+        matches.push(btn);
+      });
+      var limit = window.matchMedia('(min-width: 750px)').matches ? 6 : 4;
+      matches.forEach(function (btn, index) {
+        btn.hidden = !expanded && index >= limit;
       });
       designsEl.classList.toggle('is-expanded', expanded);
-      var limit = window.matchMedia('(min-width: 750px)').matches ? 6 : 4;
       if (moreBtn) {
-        moreBtn.hidden = expanded || list.length <= limit;
+        moreBtn.hidden = expanded || matches.length <= limit;
         moreBtn.textContent = 'Show more designs';
       }
       syncStep2();
@@ -632,8 +645,9 @@
       btn.addEventListener('click', function () {
         state.style = btn.getAttribute('data-style');
         if (state.design !== 'Help me choose' && state.design !== 'Request a custom design') {
-          var still = catalog.some(function (item) { return item.type === state.style && item.name === state.design; });
-          if (!still) state.design = '';
+          var stillInCatalog = catalog.some(function (item) { return item.type === state.style && item.name === state.design; });
+          var stillInBlocks = !!(designsEl && designsEl.querySelector('[data-design-type="' + state.style + '"][data-design="' + state.design.replace(/"/g, '') + '"]'));
+          if (!stillInCatalog && !stillInBlocks) state.design = '';
         }
         root.querySelectorAll('[data-style]').forEach(function (el) {
           var on = el === btn;
@@ -654,9 +668,21 @@
       });
     });
 
+    if (designsEl) {
+      designsEl.addEventListener('click', function (event) {
+        var btn = event.target.closest ? event.target.closest('[data-design]') : null;
+        if (!btn || !designsEl.contains(btn)) return;
+        state.design = btn.getAttribute('data-design') || '';
+        renderDesigns();
+        markSpecials();
+        syncStep2();
+      });
+    }
+
     if (moreBtn) {
       moreBtn.addEventListener('click', function () {
         expanded = true;
+        renderDesigns();
         if (designsEl) designsEl.classList.add('is-expanded');
         moreBtn.hidden = true;
       });
@@ -820,16 +846,20 @@
         syncOther();
       });
 
-    fetch(absUrl(root.dataset.designsUrl), { credentials: 'same-origin' })
-      .then(function (res) { return res.json(); })
-      .then(function (data) {
-        catalog = (data && data.designs) || [];
-        renderDesigns();
-      })
-      .catch(function () {
-        catalog = [];
-        renderDesigns();
-      });
+    if (blockDesigns) {
+      renderDesigns();
+    } else {
+      fetch(absUrl(root.dataset.designsUrl), { credentials: 'same-origin' })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          catalog = (data && data.designs) || [];
+          renderDesigns();
+        })
+        .catch(function () {
+          catalog = [];
+          renderDesigns();
+        });
+    }
 
     if (root.querySelector('[data-ff-quote-success]')) {
       state.submitted = true;

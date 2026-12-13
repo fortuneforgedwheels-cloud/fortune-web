@@ -108,18 +108,49 @@
       <div class="ff-v2__types" role="group" aria-label="Wheel type">
         <button type="button" class="ff-v2__choice" data-style="Monoblock" aria-pressed="false">
           <span class="ff-v2__choice-name">Monoblock</span>
-          <span class="ff-v2__choice-meta">From {{ ff_mono | times: 100 | money_without_trailing_zeros }}</span>
+          <span class="ff-v2__choice-meta">Full sets starting at {{ ff_mono | times: 100 | money_without_trailing_zeros }}</span>
         </button>
         <button type="button" class="ff-v2__choice" data-style="2-Piece" aria-pressed="false">
           <span class="ff-v2__choice-name">2-Piece</span>
-          <span class="ff-v2__choice-meta">From {{ ff_two | times: 100 | money_without_trailing_zeros }}</span>
+          <span class="ff-v2__choice-meta">Full sets starting at {{ ff_two | times: 100 | money_without_trailing_zeros }}</span>
         </button>
         <button type="button" class="ff-v2__choice" data-style="Beadlock" aria-pressed="false">
           <span class="ff-v2__choice-name">Beadlock</span>
           <span class="ff-v2__choice-meta">From {{ ff_bead | times: 100 | money_without_trailing_zeros }} / pair</span>
         </button>
       </div>
-      <div class="ff-v2__designs" data-v2-designs></div>
+      <div class="ff-v2__designs" data-v2-designs>
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'design' and block.settings.name != blank -%}
+            <button
+              type="button"
+              class="ff-v2__design"
+              data-design="{{ block.settings.name | escape }}"
+              data-design-type="{{ block.settings.wheel_type | escape }}"
+              aria-pressed="false"
+              {{ block.shopify_attributes }}
+            >
+              {%- if block.settings.image != blank -%}
+                {{
+                  block.settings.image
+                  | image_url: width: 640
+                  | image_tag:
+                    class: 'ff-v2__design-img',
+                    alt: block.settings.name,
+                    loading: 'lazy',
+                    widths: '160, 320, 640'
+                }}
+              {%- else -%}
+                <svg class="ff-v2__wheel" viewBox="0 0 80 80" aria-hidden="true">
+                  <circle cx="40" cy="40" r="36" fill="none" stroke="currentColor" stroke-width="3"></circle>
+                  <circle cx="40" cy="40" r="8" fill="none" stroke="currentColor" stroke-width="2"></circle>
+                </svg>
+              {%- endif -%}
+              <span class="ff-v2__design-name">{{ block.settings.name | escape }}</span>
+            </button>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
       <button type="button" class="ff-v2__more" data-v2-more hidden>Show more designs</button>
       <div class="ff-v2__specials">
         <button type="button" class="ff-v2__design ff-v2__design--help" data-v2-special="Help me choose" aria-pressed="false">
@@ -265,6 +296,28 @@
     { "type": "text", "id": "trust_turnaround", "label": "Trust line — turnaround", "default": "Reply within 24 hours" },
     { "type": "text", "id": "trust_forged", "label": "Trust line — forged", "default": "Forged, made to order" }
   ],
+  "blocks": [
+    {
+      "type": "design",
+      "name": "Design",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Design name" },
+        {
+          "type": "select",
+          "id": "wheel_type",
+          "label": "Wheel type",
+          "default": "Monoblock",
+          "options": [
+            { "value": "Monoblock", "label": "Monoblock" },
+            { "value": "2-Piece", "label": "2-Piece" },
+            { "value": "Beadlock", "label": "Beadlock" }
+          ]
+        },
+        { "type": "image_picker", "id": "image", "label": "Wheel image", "info": "Upload the photo for this design box." }
+      ]
+    }
+  ],
+  "max_blocks": 40,
   "presets": [{ "name": "Quote form v2" }]
 }
 {% endschema %}
