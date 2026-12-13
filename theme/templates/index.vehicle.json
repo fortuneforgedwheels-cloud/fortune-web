@@ -9,45 +9,6 @@
  */
 {
   "sections": {
-    "ff_simple_build_main": {
-      "type": "ff-simple-build",
-      "settings": {
-        "eyebrow": "Fortune Forged",
-        "title": "Request a quote for your next forged wheels",
-        "subtitle": "Three steps. Tell us your vehicle, choose a setup, request a build.",
-        "step1_label": "Vehicle",
-        "step2_label": "Style",
-        "step3_label": "Quote",
-        "step1_heading": "What do you drive?",
-        "step1_copy": "Enter your year, make, and model so we can size and fit the wheel correctly.",
-        "vehicle_placeholder": "e.g. 2024 BMW G80 M3",
-        "continue_label": "Continue",
-        "step2_heading": "Choose your setup",
-        "step2_copy": "Browse the hottest designs, pick Monoblock, 2-Piece, or Beadlock — or skip straight to a custom quote.",
-        "step2_hint": "CUSTOM FORGED MONOBLOCK — 17\"–20\" $2,890 SHIPPED / FULL SET · 21\"–22\" $3,100 SHIPPED / FULL SET. CUSTOM FORGED TWO-PIECE — 17\"–20\" $3,950 SHIPPED / FULL SET · 21\"–22\" $4,190 SHIPPED / FULL SET. Premium finishes available at additional cost. Beadlocks priced by the pair.",
-        "hottest_label": "Browse the hottest designs",
-        "hottest_desc": "See recent Fortune Forged builds and popular styles",
-        "hottest_link": "/#project-gallery",
-        "quote_cta": "Skip to custom quote",
-        "monoblock_link": "shopify://collections/monoblock-wheels",
-        "monoblock_desc": "Forged Monoblock · FULL SET from $2,890 shipped",
-        "twopiece_link": "shopify://collections/two-piece-wheels",
-        "twopiece_desc": "Forged Two-Piece · FULL SET from $3,950 shipped",
-        "beadlock_link": "shopify://collections/beadlock-wheels",
-        "beadlock_desc": "Off-road lock-ring builds · priced by the pair",
-        "step3_heading": "Request your build",
-        "step3_copy": "Enter the custom details you already know — or leave fitment blank and a specialist will email or call you back to help.",
-        "modal_eyebrow": "Quote received",
-        "modal_title": "You're on the list — one more thing",
-        "modal_lead": "Thanks for requesting a quote. Our team will follow up shortly with pricing, fitment, and next steps.",
-        "modal_offer_label": "Complimentary media day",
-        "modal_offer_copy": "When your new Fortune Forged wheels are installed, we'd love to host a complimentary media day for your build — fully covered by us. Professional content, your car, your new wheels.",
-        "modal_social_copy": "We're proud of every set we ship and would love the chance to show off your finished build across Fortune Forged socials.",
-        "modal_cta": "Yes — I'm interested",
-        "modal_dismiss": "Maybe later",
-        "modal_thanks": "Perfect. When we follow up on your quote, we'll include media day details and help coordinate after installation."
-      }
-    },
     "ff_fan_favorites_main": {
       "type": "ff-fan-favorites",
       "blocks": {
