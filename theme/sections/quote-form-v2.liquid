@@ -159,22 +159,12 @@
       </div>
       <button type="button" class="ff-v2__more" data-v2-more hidden>Show more designs</button>
       <div class="ff-v2__specials">
-        <button type="button" class="ff-v2__design ff-v2__design--help" data-v2-special="Help me choose" aria-pressed="false">
-          <span class="ff-v2__design-name">Help me choose</span>
-          <span class="ff-v2__design-meta">Not sure of the design? We will help you pick.</span>
-        </button>
         <button type="button" class="ff-v2__design ff-v2__design--custom" data-v2-special="Request a custom design" aria-pressed="false">
           <span class="ff-v2__design-name">Request a custom design</span>
-          <span class="ff-v2__design-meta">Want something that is not in the grid? Tell us on the next step.</span>
+          <span class="ff-v2__design-meta">Want something that is not in the grid?</span>
         </button>
       </div>
       <div class="ff-v2__save" data-v2-save>
-        <p class="ff-v2__label">Purchase timeline</p>
-        <div class="ff-v2__times" role="group" aria-label="Purchase timeline">
-          <button type="button" class="ff-v2__choice" data-timeline="Ready Now" aria-pressed="false">Ready Now</button>
-          <button type="button" class="ff-v2__choice" data-timeline="1-2 Weeks" aria-pressed="false">1-2 Weeks</button>
-          <button type="button" class="ff-v2__choice" data-timeline="A Few Months Out" aria-pressed="false">A Few Months Out</button>
-        </div>
         <p class="ff-v2__label">Where should we reach out</p>
         <div class="ff-v2__methods" role="group" aria-label="Where should we reach out">
           <button type="button" class="ff-v2__choice ff-v2__method is-selected" data-method="email" aria-pressed="true">Email</button>
@@ -201,7 +191,8 @@
     </div>
 
     <div class="ff-v2__panel" data-v2-panel="3" hidden>
-      <h2 class="ff-v2__panel-title" tabindex="-1">Get your custom quote</h2>
+      <h2 class="ff-v2__panel-title" tabindex="-1">Submit your quote</h2>
+      <p class="ff-v2__copy">Submit your quote for a reply from the team.</p>
       {%- assign ff_v2_form_id = 'FFQuoteForm-v2-' | append: section.id -%}
       {%- form 'contact', id: ff_v2_form_id, class: 'ff-quote ff-v2__form', novalidate: 'novalidate' -%}
         {%- if form.posted_successfully? -%}
@@ -224,38 +215,13 @@
         <input type="hidden" name="contact[phone]" data-v2-hidden-phone value="">
         <input type="hidden" name="contact[body]" data-v2-hidden-body value="">
 
-        <p class="ff-v2__label">When are you looking to order?</p>
-        <div class="ff-v2__times" role="group" aria-label="When are you looking to order?">
+        <input type="hidden" name="contact[name]" data-v2-name value="{% if form.name %}{{ form.name | escape }}{% elsif customer %}{{ customer.name | escape }}{% endif %}">
+
+        <p class="ff-v2__label">Purchase timeline</p>
+        <div class="ff-v2__times" role="group" aria-label="Purchase timeline">
           <button type="button" class="ff-v2__choice" data-timeline="Ready Now" aria-pressed="false">Ready Now</button>
           <button type="button" class="ff-v2__choice" data-timeline="1-2 Weeks" aria-pressed="false">1-2 Weeks</button>
           <button type="button" class="ff-v2__choice" data-timeline="A Few Months Out" aria-pressed="false">A Few Months Out</button>
-        </div>
-
-        <div class="ff-v2__fields" style="margin-top:16px">
-          <div>
-            <label class="ff-v2__label" for="ff-v2-name-{{ section.id }}">Name</label>
-            <input class="ff-v2__input" id="ff-v2-name-{{ section.id }}" data-v2-name type="text" name="contact[name]" autocomplete="name" value="{% if form.name %}{{ form.name }}{% elsif customer %}{{ customer.name }}{% endif %}">
-            <p class="ff-v2__error" data-v2-name-error hidden role="alert"></p>
-          </div>
-        </div>
-
-        <div data-v2-contact style="margin-top:16px">
-          <p class="ff-v2__label" id="ff-v2-reach-{{ section.id }}">How should we reach you with your quote?</p>
-          <div class="ff-v2__methods" role="group" aria-labelledby="ff-v2-reach-{{ section.id }}">
-            <button type="button" class="ff-v2__choice ff-v2__method is-selected" data-method="email" aria-pressed="true">Email</button>
-            <button type="button" class="ff-v2__choice ff-v2__method" data-method="phone" aria-pressed="false">Text / Call</button>
-          </div>
-          <div data-field="email">
-            <label class="ff-v2__label" for="ff-v2-email-{{ section.id }}">Email</label>
-            <input class="ff-v2__input" id="ff-v2-email-{{ section.id }}" data-email type="email" autocomplete="email" inputmode="email">
-            <p class="ff-v2__error" data-error="email" hidden role="alert"></p>
-          </div>
-          <div data-field="phone" hidden>
-            <label class="ff-v2__label" for="ff-v2-phone-{{ section.id }}">Mobile number</label>
-            <input class="ff-v2__input" id="ff-v2-phone-{{ section.id }}" data-phone type="tel" autocomplete="tel" inputmode="tel">
-            <p class="ff-v2__error" data-error="phone" hidden role="alert"></p>
-          </div>
-          <button type="button" class="ff-v2__second" data-add-second>+ Add a second way to reach me (optional)</button>
         </div>
 
         <div class="ff-v2__extra">
@@ -264,8 +230,8 @@
         </div>
 
         <div class="ff-v2__sticky">
-          <button type="submit" class="ff-v2__btn ff-v2__btn--full">Get My Custom Quote</button>
-          <p class="ff-v2__reassure">No payment needed. We reply within 24 hours by your preferred method.</p>
+          <button type="submit" class="ff-v2__btn ff-v2__btn--full">Submit my quote</button>
+          <p class="ff-v2__reassure">No payment needed. The team will reply within 24 hours.</p>
           <div class="ff-v2__trust">
             <span>{{ section.settings.trust_builds | escape }}</span>
             <span>{{ section.settings.trust_turnaround | escape }}</span>

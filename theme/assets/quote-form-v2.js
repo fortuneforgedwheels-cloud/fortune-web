@@ -297,7 +297,6 @@
     var designsEl = root.querySelector('[data-v2-designs]');
     var moreBtn = root.querySelector('[data-v2-more]');
     var nameEl = root.querySelector('[data-v2-name]');
-    var nameError = root.querySelector('[data-v2-name-error]');
     var detailsEl = root.querySelector('[data-v2-details]');
     var form = root.querySelector('form');
 
@@ -459,7 +458,8 @@
 
     function syncStep2() {
       var next = root.querySelector('[data-v2-next="3"]');
-      if (next) next.disabled = !(state.style && state.design);
+      var save = contactState(root.querySelector('[data-v2-save]'));
+      if (next) next.disabled = !(state.style && state.design && save.ok);
       paintSummary();
     }
 
@@ -624,6 +624,7 @@
 
     wireContact(saveBox, {
       onChange: function () {
+        syncStep2();
         var save = contactState(saveBox);
         if (!save.ok) return;
         if (!saveTracked) {
@@ -644,7 +645,7 @@
     root.querySelectorAll('[data-style]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         state.style = btn.getAttribute('data-style');
-        if (state.design !== 'Help me choose' && state.design !== 'Request a custom design') {
+        if (state.design !== 'Request a custom design') {
           var stillInCatalog = catalog.some(function (item) { return item.type === state.style && item.name === state.design; });
           var stillInBlocks = !!(designsEl && designsEl.querySelector('[data-design-type="' + state.style + '"][data-design="' + state.design.replace(/"/g, '') + '"]'));
           if (!stillInCatalog && !stillInBlocks) state.design = '';
@@ -720,6 +721,15 @@
             showError(step2Error, 'Choose a wheel type and a design to continue.');
             return;
           }
+          var save = contactState(saveBox);
+          if (!save.ok) {
+            showFieldError(saveBox, save.method === 'phone'
+              ? 'Enter a 10-digit mobile number.'
+              : 'Enter a valid email address.');
+            showError(step2Error, 'Add where we should reach out.');
+            return;
+          }
+          showFieldError(saveBox, '');
           showError(step2Error, '');
           track('StyleSelected', {
             form_version: 'v2',
@@ -738,36 +748,16 @@
     });
 
     function validateQuote() {
-      var ok = true;
-      if (!nameEl || !nameEl.value.trim()) {
-        showError(nameError, 'Enter your name.');
-        if (nameEl) nameEl.focus();
-        ok = false;
-      } else {
-        showError(nameError, '');
-      }
-      var quote = contactState(quoteBox);
-      if (!quote.ok) {
-        showFieldError(quoteBox, quote.method === 'phone'
+      var save = contactState(saveBox);
+      if (!save.ok) {
+        showFieldError(saveBox, save.method === 'phone'
           ? 'Enter a 10-digit mobile number.'
           : 'Enter a valid email address.');
-        var field = quoteBox && quoteBox.querySelector(quote.method === 'phone' ? '[data-phone]' : '[data-email]');
-        if (ok && field) field.focus();
-        ok = false;
-      } else {
-        showFieldError(quoteBox, '');
+        setStep(2);
+        return false;
       }
-      if (quoteBox && quoteBox.dataset.second) {
-        if (quote.email && !validEmail(quote.email)) {
-          showError(quoteBox.querySelector('[data-error="email"]'), 'Enter a valid email address.');
-          ok = false;
-        }
-        if (quote.phone && !validPhone(quote.phone)) {
-          showError(quoteBox.querySelector('[data-error="phone"]'), 'Enter a 10-digit mobile number.');
-          ok = false;
-        }
-      }
-      return ok;
+      showFieldError(saveBox, '');
+      return true;
     }
 
     if (form) {
@@ -776,7 +766,7 @@
           event.preventDefault();
           return;
         }
-        var quote = contactState(quoteBox);
+        var quote = contactState(saveBox);
         var emailValue = quote.method === 'email' ? quote.email : (validEmail(quote.email) ? quote.email : '');
         var phoneValue = quote.method === 'phone' ? quote.phone : (validPhone(quote.phone) ? quote.phone : '');
         if (!emailValue) emailValue = fallbackEmail;
