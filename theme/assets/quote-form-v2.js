@@ -711,7 +711,7 @@
           }
           showError(step1Error, '');
           state.vehicleText = otherEl ? otherEl.value.trim() : '';
-          track('QuoteStarted', { form_version: 'v2' });
+          track('QuoteStarted', { form_version: 'v2', value: 1, currency: 'USD' });
           track('VehicleEntered', { form_version: 'v2', vehicle: vehicleLabel() });
           setStep(2);
           return;

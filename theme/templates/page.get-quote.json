@@ -352,7 +352,6 @@
     }
   },
   "order": [
-    "ff_quote_form_v2",
-    "main"
+    "ff_quote_form_v2"
   ]
 }

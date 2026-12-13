@@ -1,26 +1,12 @@
 <script>
 (function () {
-  try {
-    if (window.Shopify && window.Shopify.designMode) return;
-  } catch (e) {}
-  var params = new URLSearchParams(window.location.search);
-  var forced = params.get('ff_form');
-  var version = forced === 'v1' || forced === 'v2' ? forced : null;
-  if (!version) {
-    try { version = localStorage.getItem('ff_form'); } catch (e) {}
-  }
-  if (version !== 'v1' && version !== 'v2') {
-    var match = document.cookie.match(/(?:^|; )ff_form=(v1|v2)/);
-    version = match ? match[1] : (Math.random() < 0.5 ? 'v1' : 'v2');
-  }
-  try { localStorage.setItem('ff_form', version); } catch (e) {}
-  document.cookie = 'ff_form=' + version + '; path=/; max-age=31536000; SameSite=Lax';
-  document.documentElement.setAttribute('data-ff-form', version);
+  try { localStorage.setItem('ff_form', 'v2'); } catch (e) {}
+  document.cookie = 'ff_form=v2; path=/; max-age=31536000; SameSite=Lax';
+  document.documentElement.setAttribute('data-ff-form', 'v2');
 })();
 </script>
 <style>
-  html[data-ff-form="v2"] .section-ff-simple-build { display: none !important; }
-  html[data-ff-form="v1"] .section-quote-form-v2 { display: none !important; }
+  .section-ff-simple-build { display: none !important; }
 </style>
 {{ 'quote-form-v2.css' | asset_url | stylesheet_tag }}
 
@@ -232,11 +218,6 @@
         <div class="ff-v2__sticky">
           <button type="submit" class="ff-v2__btn ff-v2__btn--full">Submit my quote</button>
           <p class="ff-v2__reassure">No payment needed. The team will reply within 24 hours.</p>
-          <div class="ff-v2__trust">
-            <span>{{ section.settings.trust_builds | escape }}</span>
-            <span>{{ section.settings.trust_turnaround | escape }}</span>
-            <span>{{ section.settings.trust_forged | escape }}</span>
-          </div>
         </div>
         <div class="ff-v2__actions">
           <button type="button" class="ff-v2__back" data-v2-back="2">Back</button>
@@ -246,6 +227,7 @@
   </div>
 </section>
 <script src="{{ 'quote-form-v2.js' | asset_url }}" defer></script>
+<script src="{{ 'ff-quote-submitted.js' | asset_url }}" defer></script>
 
 {% schema %}
 {
