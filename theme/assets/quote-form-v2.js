@@ -692,7 +692,7 @@
       btn.addEventListener('click', function () {
         state.timeline = btn.getAttribute('data-timeline');
         root.querySelectorAll('[data-timeline]').forEach(function (el) {
-          var on = el === btn;
+          var on = el.getAttribute('data-timeline') === state.timeline;
           el.classList.toggle('is-selected', on);
           el.setAttribute('aria-pressed', on ? 'true' : 'false');
         });

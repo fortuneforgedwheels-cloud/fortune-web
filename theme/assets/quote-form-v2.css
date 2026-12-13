@@ -289,6 +289,10 @@
   border-top: 1px solid var(--ff-line);
 }
 
+.ff-v2__save .ff-v2__times {
+  margin-bottom: 16px;
+}
+
 .ff-v2__consent {
   margin: 8px 0 0;
   color: var(--ff-muted);
