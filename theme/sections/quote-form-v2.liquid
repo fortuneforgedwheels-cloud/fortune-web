@@ -152,22 +152,19 @@
       </div>
       <div class="ff-v2__save" data-v2-save>
         <p class="ff-v2__label">Where should we reach out</p>
-        <div class="ff-v2__methods" role="group" aria-label="Where should we reach out">
-          <button type="button" class="ff-v2__choice ff-v2__method is-selected" data-method="email" aria-pressed="true">Email</button>
-          <button type="button" class="ff-v2__choice ff-v2__method" data-method="phone" aria-pressed="false">Text / Call</button>
+        <div class="ff-v2__contact-fields">
+          <div data-field="email">
+            <label class="ff-v2__label" for="ff-v2-save-email-{{ section.id }}">Email (required)</label>
+            <input class="ff-v2__input" id="ff-v2-save-email-{{ section.id }}" data-email type="email" autocomplete="email" inputmode="email" required aria-required="true" placeholder="you@email.com">
+            <p class="ff-v2__error" data-error="email" hidden role="alert"></p>
+          </div>
+          <div data-field="phone">
+            <label class="ff-v2__label" for="ff-v2-save-phone-{{ section.id }}">Phone (optional)</label>
+            <input class="ff-v2__input" id="ff-v2-save-phone-{{ section.id }}" data-phone type="tel" autocomplete="tel" inputmode="tel" placeholder="(555) 555-5555">
+            <p class="ff-v2__error" data-error="phone" hidden role="alert"></p>
+          </div>
         </div>
-        <div data-field="email">
-          <label class="ff-v2__label" for="ff-v2-save-email-{{ section.id }}">Email</label>
-          <input class="ff-v2__input" id="ff-v2-save-email-{{ section.id }}" data-email type="email" autocomplete="email" inputmode="email">
-          <p class="ff-v2__error" data-error="email" hidden role="alert"></p>
-        </div>
-        <div data-field="phone" hidden>
-          <label class="ff-v2__label" for="ff-v2-save-phone-{{ section.id }}">Mobile number</label>
-          <input class="ff-v2__input" id="ff-v2-save-phone-{{ section.id }}" data-phone type="tel" autocomplete="tel" inputmode="tel">
-          <p class="ff-v2__error" data-error="phone" hidden role="alert"></p>
-        </div>
-        <button type="button" class="ff-v2__second" data-add-second>+ Add a second way to reach me (optional)</button>
-        <p class="ff-v2__consent">Saving your build lets us email or text this quote follow-up. No payment needed.</p>
+        <p class="ff-v2__consent">We’ll email your quote follow-up. Phone is optional if you’d rather get a call or text too. No payment needed.</p>
       </div>
       <p class="ff-v2__error" data-v2-step2-error hidden role="alert"></p>
       <div class="ff-v2__actions">
@@ -183,7 +180,7 @@
       {%- form 'contact', id: ff_v2_form_id, class: 'ff-quote ff-v2__form', novalidate: 'novalidate' -%}
         {%- if form.posted_successfully? -%}
           <div class="ff-v2__success" role="status" data-ff-quote-success>
-            <p>We received your quote. We will reply within 24 hours by your preferred method.</p>
+            <p>We received your quote. We will reply within 24 hours by email.</p>
           </div>
         {%- endif -%}
         {%- if form.errors -%}
