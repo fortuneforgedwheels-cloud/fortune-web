@@ -21,7 +21,7 @@
   id="quote-v2-{{ section.id }}"
   data-ff-v2
   data-webhook="{{ section.settings.webhook_url | escape }}"
-  data-fallback-email="{{ section.settings.fallback_email | default: 'Fortuneforgedwheels@gmail.com' | escape }}"
+  data-fallback-email="{{ section.settings.fallback_email | escape }}"
   data-price-monoblock="{{ ff_mono }}"
   data-price-twopiece="{{ ff_two }}"
   data-price-beadlock="{{ ff_bead }}"
@@ -243,7 +243,7 @@
     { "type": "text", "id": "twopiece_price", "label": "2-Piece starting price", "default": "3950" },
     { "type": "text", "id": "beadlock_price", "label": "Beadlock starting price", "default": "1999" },
     { "type": "text", "id": "webhook_url", "label": "Abandoned lead webhook URL", "info": "Leave blank until the Airtable or Zapier URL is ready." },
-    { "type": "text", "id": "fallback_email", "label": "Inbox for phone-only quotes", "default": "Fortuneforgedwheels@gmail.com" },
+    { "type": "text", "id": "fallback_email", "label": "Legacy phone-only email (unused)", "info": "Phone-only quotes no longer post this address. Kept so existing theme settings are not wiped." },
     { "type": "text", "id": "trust_builds", "label": "Trust line — builds", "default": "Customer builds" },
     { "type": "text", "id": "trust_turnaround", "label": "Trust line — turnaround", "default": "Reply within 24 hours" },
     { "type": "text", "id": "trust_forged", "label": "Trust line — forged", "default": "Forged, made to order" }

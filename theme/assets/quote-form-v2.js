@@ -464,11 +464,35 @@
       syncPostedEmail();
     }
 
+    // Shopify requires contact[email] as type=email. Phone-only quotes have no customer
+    // email, so we post a clearly-synthetic address — never the shop inbox — so Reply-To
+    // and the notification "Email:" line are not mistaken for a real lead email.
+    function phoneOnlyPostEmail(phone) {
+      var d = digits(phone).slice(-10);
+      if (d.length === 10) return 'phone-only+' + d + '@no-reply.fortuneforgedwheels.com';
+      return 'phone-only@no-reply.fortuneforgedwheels.com';
+    }
+
+    function isSyntheticPostEmail(value) {
+      var email = normEmail(value);
+      if (!email) return true;
+      if (email.indexOf('@no-reply.fortuneforgedwheels.com') !== -1) return true;
+      if (fallbackEmail && email === normEmail(fallbackEmail)) return true;
+      return false;
+    }
+
     function emailForPost() {
       var quote = contactState(saveBox);
-      var emailValue = quote.method === 'email' ? normEmail(quote.email) : (validEmail(quote.email) ? normEmail(quote.email) : '');
-      if (!validEmail(emailValue)) emailValue = normEmail(fallbackEmail);
-      return { quote: quote, emailValue: emailValue };
+      var userEmail = validEmail(quote.email) ? normEmail(quote.email) : '';
+      var emailValue = '';
+      if (quote.method === 'email') {
+        emailValue = userEmail;
+      } else if (userEmail) {
+        emailValue = userEmail;
+      } else {
+        emailValue = phoneOnlyPostEmail(quote.phone);
+      }
+      return { quote: quote, emailValue: emailValue, userEmail: userEmail };
     }
 
     function syncPostedEmail() {
@@ -476,13 +500,7 @@
       var field = form.querySelector('[data-v2-posted-email]');
       var packed = emailForPost();
       if (!field || !validEmail(packed.emailValue)) return packed.emailValue;
-      var quote = packed.quote;
-      var userEmail = validEmail(quote.email) ? normEmail(quote.email) : '';
-      if (quote.method === 'email') {
-        if (userEmail) field.value = userEmail;
-      } else {
-        field.value = userEmail || packed.emailValue;
-      }
+      field.value = packed.emailValue;
       return field.value;
     }
 
@@ -808,6 +826,7 @@
         if (hiddenTimeline) hiddenTimeline.value = state.timeline;
         if (hiddenMethod) hiddenMethod.value = quote.method;
         if (hiddenBody) {
+          var customerEmail = packed.userEmail || '';
           var lines = [
             'Form version: v2',
             'Vehicle: ' + vehicleLabel(),
@@ -815,7 +834,7 @@
             'Design: ' + state.design,
             'Timeline: ' + (state.timeline || 'Not specified'),
             'Preferred contact: ' + quote.method,
-            'Email: ' + (quote.email || ''),
+            'Email: ' + (customerEmail || '(not provided — phone preferred)'),
             'Phone: ' + (phoneValue || ''),
             'Details: ' + ((detailsEl && detailsEl.value.trim()) || '')
           ];
@@ -878,7 +897,7 @@
     } else if (root.querySelector('[data-v2-form-error]')) {
       var postedEmail = form && form.querySelector('[data-v2-posted-email]');
       var visibleEmail = saveBox && saveBox.querySelector('[data-email]');
-      if (postedEmail && visibleEmail && validEmail(postedEmail.value) && normEmail(postedEmail.value) !== normEmail(fallbackEmail) && !visibleEmail.value) {
+      if (postedEmail && visibleEmail && validEmail(postedEmail.value) && !isSyntheticPostEmail(postedEmail.value) && !visibleEmail.value) {
         visibleEmail.value = postedEmail.value;
       }
       setStep(3);
