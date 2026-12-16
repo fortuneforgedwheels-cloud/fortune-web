@@ -1,0 +1,248 @@
+{{ 'ff-wheel-collection.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign wc_heading = section.settings.heading | default: 'Wheel Collection'
+  assign wc_sub = section.settings.subheading
+  assign wc_search_ph = section.settings.search_placeholder | default: 'Find a model'
+  assign wc_all_label = section.settings.all_label | default: 'All'
+  assign wc_show_quote = section.settings.show_quote
+  assign wc_quote_label = section.settings.quote_label | default: 'Get Quote'
+  assign wc_quote_link = section.settings.quote_link | default: '/pages/get-quote'
+
+  assign total_count = 0
+  for block in section.blocks
+    assign col = collections[block.settings.collection]
+    if col != blank
+      for cp in col.products
+        unless cp.tags contains 'ff-hide-catalog'
+          assign total_count = total_count | plus: 1
+        endunless
+      endfor
+    endif
+  endfor
+-%}
+
+<section class="ff-wc" data-ff-wc data-ff-wc-id="{{ section.id }}" {{ block.shopify_attributes }}>
+  <div class="ff-wc__inner">
+    <header class="ff-wc__head">
+      <div class="ff-wc__head-text">
+        {%- if wc_heading != blank -%}
+          <h1 class="ff-wc__heading">{{ wc_heading | escape }}</h1>
+        {%- endif -%}
+        {%- if wc_sub != blank -%}
+          <p class="ff-wc__sub">{{ wc_sub | escape }}</p>
+        {%- endif -%}
+      </div>
+      {%- if wc_show_quote and wc_quote_label != blank and wc_quote_link != blank -%}
+        <a class="ff-wc__quote-btn" href="{{ wc_quote_link }}">{{ wc_quote_label | escape }}</a>
+      {%- endif -%}
+    </header>
+
+    <div class="ff-wc__toolbar">
+      <div class="ff-wc__tabs" role="tablist" aria-label="Filter wheels by series">
+        <button type="button" class="ff-wc__tab is-active" data-ff-wc-tab="all">{{ wc_all_label | escape }}</button>
+        {%- for block in section.blocks -%}
+          {%- assign series_key = block.settings.label | handleize -%}
+          <button type="button" class="ff-wc__tab" data-ff-wc-tab="{{ series_key }}" {{ block.shopify_attributes }}>
+            {{ block.settings.label | escape }}
+          </button>
+        {%- endfor -%}
+      </div>
+
+      <div class="ff-wc__controls">
+        {%- if section.settings.show_search -%}
+          <label class="ff-wc__search">
+            <span class="visually-hidden">Search wheels</span>
+            <svg class="ff-wc__search-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M11 11 L14.5 14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <input type="search" data-ff-wc-search placeholder="{{ wc_search_ph | escape }}" autocomplete="off">
+          </label>
+        {%- endif -%}
+        {%- if section.settings.show_sort -%}
+          <label class="ff-wc__sort">
+            <span class="visually-hidden">Sort wheels</span>
+            <select data-ff-wc-sort>
+              <option value="featured">Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="title-asc">A–Z</option>
+            </select>
+          </label>
+        {%- endif -%}
+        <span class="ff-wc__count"><strong data-ff-wc-count>{{ total_count }}</strong> wheels</span>
+      </div>
+    </div>
+
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign col = collections[block.settings.collection]
+        assign series_key = block.settings.label | handleize
+      -%}
+      {%- if col != blank and col.products_count > 0 -%}
+        <div class="ff-wc__series" data-ff-wc-series="{{ series_key }}" {{ block.shopify_attributes }}>
+          <div class="ff-wc__series-head">
+            <h2 class="ff-wc__series-title">{{ block.settings.label | escape }}</h2>
+            {%- if block.settings.description != blank -%}
+              <p class="ff-wc__series-desc">{{ block.settings.description | escape }}</p>
+            {%- endif -%}
+          </div>
+          <div class="ff-wc__grid">
+            {%- for product in col.products -%}
+              {%- comment -%} Skip internal/hidden helper products (e.g. chrome finish surcharge). {%- endcomment -%}
+              {%- if product.tags contains 'ff-hide-catalog' -%}{%- continue -%}{%- endif -%}
+              {%- liquid
+                assign card_image = product.featured_media
+                if card_image == blank
+                  assign card_image = product.featured_image
+                endif
+              -%}
+              <article
+                class="ff-wc__card"
+                data-ff-wc-card
+                data-series="{{ series_key }}"
+                data-title="{{ product.title | downcase | escape }}"
+                data-price="{{ product.price }}"
+                data-featured="{{ forloop.index }}"
+              >
+                <a class="ff-wc__card-media" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
+                  {%- if card_image != blank -%}
+                    {{
+                      card_image
+                      | image_url: width: 800
+                      | image_tag:
+                        loading: 'lazy',
+                        widths: '300, 450, 600, 800',
+                        sizes: '(max-width: 749px) 46vw, 280px',
+                        alt: product.title
+                    }}
+                  {%- else -%}
+                    <span class="ff-wc__card-placeholder" aria-hidden="true"></span>
+                  {%- endif -%}
+                </a>
+                <div class="ff-wc__card-body">
+                  <span class="ff-wc__card-series">{{ block.settings.label | escape }}</span>
+                  <h3 class="ff-wc__card-title">
+                    <a href="{{ product.url }}">{{ product.title | escape }}</a>
+                  </h3>
+                  {%- if product.price > 0 -%}
+                    <p class="ff-wc__card-price">from {{ product.price | money }}</p>
+                  {%- endif -%}
+                  <a class="ff-wc__card-btn" href="{{ product.url }}">View &amp; Build</a>
+                </div>
+              </article>
+            {%- endfor -%}
+          </div>
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+
+    <p class="ff-wc__empty" data-ff-wc-empty hidden>No wheels match your search. Try a different model or series.</p>
+  </div>
+</section>
+
+<script src="{{ 'ff-wheel-collection.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "FF Wheel Collection",
+  "tag": "section",
+  "class": "section-ff-wheel-collection",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Wheel Collection"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Precision forged monoblock, two-piece, and beadlock wheels, built to order for your exact car. Choose a design to see pricing and start your build."
+    },
+    {
+      "type": "text",
+      "id": "all_label",
+      "label": "\"All\" tab label",
+      "default": "All"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "Show search",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sort",
+      "label": "Show sort",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "search_placeholder",
+      "label": "Search placeholder",
+      "default": "Find a model"
+    },
+    {
+      "type": "header",
+      "content": "Get Quote button"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quote",
+      "label": "Show Get Quote button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "quote_label",
+      "label": "Quote button label",
+      "default": "Get Quote"
+    },
+    {
+      "type": "url",
+      "id": "quote_link",
+      "label": "Quote button link",
+      "info": "Defaults to the Get Quote page (/pages/get-quote)."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "series",
+      "name": "Series",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Series name",
+          "default": "Monoblock"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Series description"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "FF Wheel Collection",
+      "blocks": [
+        { "type": "series", "settings": { "label": "Monoblock" } },
+        { "type": "series", "settings": { "label": "Two-Piece" } },
+        { "type": "series", "settings": { "label": "Beadlock" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

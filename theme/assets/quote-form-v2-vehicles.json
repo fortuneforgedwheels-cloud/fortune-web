@@ -1,0 +1,23 @@
+{
+  "years": [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011, 2010, 2009, 2008, 2007, 2006, 2005, 2004, 2003, 2002, 2001, 2000],
+  "makes": [
+    {"name": "BMW", "models": ["G87 M2", "G80 M3", "G82 M4", "F87 M2", "F80 M3", "F82 M4", "E46 M3", "E90 M3", "E92 M3", "F90 M5", "G30 5 Series", "G20 3 Series", "G22 4 Series", "X3 M", "X5 M", "X6 M"]},
+    {"name": "Porsche", "models": ["911", "718 Cayman", "718 Boxster", "Cayman", "Boxster", "Cayenne", "Macan", "Panamera", "Taycan"]},
+    {"name": "Mercedes-Benz", "models": ["C63 AMG", "E63 AMG", "AMG GT", "C-Class", "E-Class", "S-Class", "CLA", "G-Wagon", "GLC"]},
+    {"name": "Audi", "models": ["RS3", "RS5", "RS6", "RS7", "R8", "S3", "S4", "S5", "A4", "A5", "TT", "Q5", "Q8"]},
+    {"name": "Toyota", "models": ["Supra", "GR86", "86", "Camry", "Tacoma", "4Runner"]},
+    {"name": "Lexus", "models": ["RC F", "IS", "LC", "GS F", "RCF"]},
+    {"name": "Nissan", "models": ["GT-R", "370Z", "400Z", "Z"]},
+    {"name": "Chevrolet", "models": ["Corvette C8", "Corvette C7", "Camaro"]},
+    {"name": "Ford", "models": ["Mustang", "Mustang GT", "F-150"]},
+    {"name": "Dodge", "models": ["Challenger", "Charger", "Hellcat"]},
+    {"name": "Honda", "models": ["Civic Type R", "Civic", "S2000", "NSX"]},
+    {"name": "Acura", "models": ["NSX", "Integra", "TLX"]},
+    {"name": "Volkswagen", "models": ["Golf R", "GTI"]},
+    {"name": "Subaru", "models": ["WRX", "BRZ"]},
+    {"name": "Tesla", "models": ["Model 3", "Model S", "Model Y"]},
+    {"name": "Lamborghini", "models": ["Huracan", "Urus"]},
+    {"name": "McLaren", "models": ["570S", "600LT", "720S"]},
+    {"name": "Alfa Romeo", "models": ["Giulia Quadrifoglio", "Stelvio"]}
+  ]
+}

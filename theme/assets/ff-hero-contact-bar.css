@@ -1,0 +1,97 @@
+/* FF Hero Contact Bar — replaces the shop-by-vehicle bar under the hero */
+.ff-contact-bar {
+  background: var(--ff-contact-bg, #0a0a0a);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: #f4f4f4;
+  width: 100%;
+}
+.ff-contact-bar__inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 18px clamp(16px, 4vw, 48px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(16px, 4vw, 48px);
+  flex-wrap: wrap;
+}
+.ff-contact-bar__info {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 5vw, 64px);
+  flex-wrap: wrap;
+  flex: 1 1 auto;
+}
+.ff-contact-bar__item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.ff-contact-bar__label {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(244, 244, 244, 0.55);
+  font-weight: 600;
+}
+.ff-contact-bar__value {
+  font-size: 15px;
+  line-height: 1.3;
+  color: #f4f4f4;
+  text-decoration: none;
+  font-weight: 500;
+}
+a.ff-contact-bar__value:hover {
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ff-contact-bar__cta {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ff-contact-bar__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #f4f4f4;
+  color: #0a0a0a;
+  text-decoration: none;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 700;
+  padding: 14px 30px;
+  border: 1px solid #f4f4f4;
+  transition: background 0.18s ease, color 0.18s ease;
+  white-space: nowrap;
+}
+.ff-contact-bar__btn:hover {
+  background: transparent;
+  color: #f4f4f4;
+}
+@media (max-width: 749px) {
+  .ff-contact-bar__inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 20px 20px 24px;
+  }
+  .ff-contact-bar__info {
+    gap: 16px 36px;
+  }
+  .ff-contact-bar__cta {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .ff-contact-bar__btn {
+    width: 100%;
+  }
+}
