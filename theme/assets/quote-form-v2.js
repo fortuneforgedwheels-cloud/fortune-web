@@ -1,6 +1,6 @@
 (function () {
   var FORM_NAME = 'Fortune Forged Build Quote';
-  var CONTACT_MODE = 'choose_one';
+  var CONTACT_MODE = 'email_required_phone_optional';
   var PIXEL = '957616219550824';
   var QUOTE_EVENTS = {
     QuoteStarted: 1,
@@ -464,11 +464,29 @@
       syncPostedEmail();
     }
 
+    // Shopify requires contact[email] as type=email. Phone-only quotes have no customer
+    // email, so we post a clearly-synthetic address — never the shop inbox — so Reply-To
+    // and the notification "Email:" line are not mistaken for a real lead email.
+    function phoneOnlyPostEmail(phone) {
+      var d = digits(phone).slice(-10);
+      if (d.length === 10) return 'phone-only+' + d + '@no-reply.fortuneforgedwheels.com';
+      return 'phone-only@no-reply.fortuneforgedwheels.com';
+    }
+
+    function isSyntheticPostEmail(value) {
+      var email = normEmail(value);
+      if (!email) return true;
+      if (email.indexOf('@no-reply.fortuneforgedwheels.com') !== -1) return true;
+      if (fallbackEmail && email === normEmail(fallbackEmail)) return true;
+      return false;
+    }
+
     function emailForPost() {
       var quote = contactState(saveBox);
-      var emailValue = quote.method === 'email' ? normEmail(quote.email) : (validEmail(quote.email) ? normEmail(quote.email) : '');
-      if (!validEmail(emailValue)) emailValue = normEmail(fallbackEmail);
-      return { quote: quote, emailValue: emailValue };
+      var userEmail = validEmail(quote.email) ? normEmail(quote.email) : '';
+      // Email is required. Synthetic phone-only address is only a last-resort safety net.
+      var emailValue = userEmail || phoneOnlyPostEmail(quote.phone);
+      return { quote: quote, emailValue: emailValue, userEmail: userEmail };
     }
 
     function syncPostedEmail() {
@@ -476,13 +494,7 @@
       var field = form.querySelector('[data-v2-posted-email]');
       var packed = emailForPost();
       if (!field || !validEmail(packed.emailValue)) return packed.emailValue;
-      var quote = packed.quote;
-      var userEmail = validEmail(quote.email) ? normEmail(quote.email) : '';
-      if (quote.method === 'email') {
-        if (userEmail) field.value = userEmail;
-      } else {
-        field.value = userEmail || packed.emailValue;
-      }
+      field.value = packed.emailValue;
       return field.value;
     }
 
@@ -504,39 +516,28 @@
     }
 
     function contactState(box) {
-      if (!box) return { method: 'email', email: '', phone: '', ok: false };
-      var methodBtn = box.querySelector('[data-method].is-selected');
-      var method = methodBtn ? methodBtn.getAttribute('data-method') : 'email';
-      var email = (box.querySelector('[data-email]') || {}).value || '';
-      var phone = (box.querySelector('[data-phone]') || {}).value || '';
-      var chosen = method === 'phone' ? phone : email;
-      var ok = method === 'phone' ? validPhone(chosen) : validEmail(chosen);
-      return { method: method, email: email.trim(), phone: phone.trim(), ok: ok };
+      if (!box) return { method: 'email', email: '', phone: '', ok: false, emailOk: false, phoneOk: true };
+      var email = ((box.querySelector('[data-email]') || {}).value || '').trim();
+      var phone = ((box.querySelector('[data-phone]') || {}).value || '').trim();
+      var emailOk = validEmail(email);
+      var phoneOk = !phone || validPhone(phone);
+      var method = phone && validPhone(phone) ? 'email and phone' : 'email';
+      return {
+        method: method,
+        email: email,
+        phone: phone,
+        emailOk: emailOk,
+        phoneOk: phoneOk,
+        ok: emailOk && phoneOk
+      };
     }
 
     function wireContact(box, opts) {
       if (!box) return;
       var emailField = box.querySelector('[data-field="email"]');
       var phoneField = box.querySelector('[data-field="phone"]');
-      var secondBtn = box.querySelector('[data-add-second]');
-      function show(method) {
-        box.querySelectorAll('[data-method]').forEach(function (btn) {
-          var on = btn.getAttribute('data-method') === method;
-          btn.classList.toggle('is-selected', on);
-          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-        });
-        if (emailField) emailField.hidden = method !== 'email' && !box.dataset.second;
-        if (phoneField) phoneField.hidden = method !== 'phone' && !box.dataset.second;
-        if (method === 'email' && emailField) emailField.hidden = false;
-        if (method === 'phone' && phoneField) phoneField.hidden = false;
-      }
-      show('email');
-      box.querySelectorAll('[data-method]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          show(btn.getAttribute('data-method'));
-          if (opts.onChange) opts.onChange();
-        });
-      });
+      if (emailField) emailField.hidden = false;
+      if (phoneField) phoneField.hidden = false;
       var phoneInput = box.querySelector('[data-phone]');
       if (phoneInput) {
         phoneInput.addEventListener('input', function () {
@@ -547,25 +548,23 @@
       }
       var emailInput = box.querySelector('[data-email]');
       if (emailInput) emailInput.addEventListener('input', function () { if (opts.onChange) opts.onChange(); });
-      if (secondBtn) {
-        secondBtn.addEventListener('click', function () {
-          box.dataset.second = '1';
-          if (emailField) emailField.hidden = false;
-          if (phoneField) phoneField.hidden = false;
-          secondBtn.hidden = true;
-        });
-      }
     }
 
-    function showFieldError(box, message) {
+    function showFieldError(box, message, field) {
       if (!box) return;
-      var method = (box.querySelector('[data-method].is-selected') || {}).getAttribute
-        ? box.querySelector('[data-method].is-selected').getAttribute('data-method')
-        : 'email';
-      var err = box.querySelector('[data-error="' + method + '"]');
-      showError(err, message);
-      var other = method === 'email' ? 'phone' : 'email';
-      showError(box.querySelector('[data-error="' + other + '"]'), '');
+      var target = field === 'phone' ? 'phone' : 'email';
+      showError(box.querySelector('[data-error="email"]'), target === 'email' ? message : '');
+      showError(box.querySelector('[data-error="phone"]'), target === 'phone' ? message : '');
+    }
+
+    function contactError(save) {
+      if (!save.emailOk) {
+        return { message: 'Enter a valid email address.', field: 'email' };
+      }
+      if (!save.phoneOk) {
+        return { message: 'Enter a 10-digit mobile number, or leave phone blank.', field: 'phone' };
+      }
+      return null;
     }
 
     var saveBox = root.querySelector('[data-v2-save]');
@@ -588,8 +587,8 @@
         wheel_type: state.style,
         design: state.design,
         contact_method: contact.method,
-        email: contact.method === 'email' || (saveBox && saveBox.dataset.second) || (quoteBox && quoteBox.dataset.second) ? contact.email : (contact.method === 'email' ? contact.email : ''),
-        phone: contact.method === 'phone' ? contact.phone : (contact.phone || ''),
+        email: validEmail(contact.email) ? contact.email : '',
+        phone: validPhone(contact.phone) ? contact.phone : '',
         name: nameEl ? nameEl.value.trim() : '',
         timeline: state.timeline,
         details: detailsEl ? detailsEl.value.trim() : '',
@@ -602,20 +601,10 @@
     }
 
     function cleanContact(body) {
-      var save = contactState(saveBox);
-      var quote = contactState(quoteBox);
-      var source = quote.ok || quote.email || quote.phone ? quote : save;
+      var source = currentContact();
       body.contact_method = source.method;
-      body.email = source.method === 'email' ? source.email : (source.email && validEmail(source.email) ? source.email : '');
-      body.phone = source.method === 'phone' ? source.phone : (source.phone && validPhone(source.phone) ? source.phone : '');
-      if (saveBox && saveBox.dataset.second) {
-        if (validEmail(save.email)) body.email = save.email;
-        if (validPhone(save.phone)) body.phone = save.phone;
-      }
-      if (quoteBox && quoteBox.dataset.second) {
-        if (validEmail(quote.email)) body.email = quote.email;
-        if (validPhone(quote.phone)) body.phone = quote.phone;
-      }
+      body.email = validEmail(source.email) ? source.email : '';
+      body.phone = validPhone(source.phone) ? source.phone : '';
       return body;
     }
 
@@ -745,11 +734,10 @@
             return;
           }
           var save = contactState(saveBox);
-          if (!save.ok) {
-            showFieldError(saveBox, save.method === 'phone'
-              ? 'Enter a 10-digit mobile number.'
-              : 'Enter a valid email address.');
-            showError(step2Error, 'Add where we should reach out.');
+          var err = contactError(save);
+          if (err) {
+            showFieldError(saveBox, err.message, err.field);
+            showError(step2Error, 'Add an email so we can send your quote.');
             return;
           }
           showFieldError(saveBox, '');
@@ -772,10 +760,9 @@
 
     function validateQuote() {
       var save = contactState(saveBox);
-      if (!save.ok) {
-        showFieldError(saveBox, save.method === 'phone'
-          ? 'Enter a 10-digit mobile number.'
-          : 'Enter a valid email address.');
+      var err = contactError(save);
+      if (err) {
+        showFieldError(saveBox, err.message, err.field);
         setStep(2);
         return false;
       }
@@ -793,7 +780,7 @@
           return;
         }
         syncPostedEmail();
-        var phoneValue = quote.method === 'phone' ? quote.phone : (validPhone(quote.phone) ? quote.phone : '');
+        var phoneValue = validPhone(quote.phone) ? quote.phone : '';
         var hiddenPhone = form.querySelector('[data-v2-hidden-phone]');
         var hiddenVehicle = form.querySelector('[data-v2-hidden-vehicle]');
         var hiddenStyle = form.querySelector('[data-v2-hidden-style]');
@@ -808,15 +795,16 @@
         if (hiddenTimeline) hiddenTimeline.value = state.timeline;
         if (hiddenMethod) hiddenMethod.value = quote.method;
         if (hiddenBody) {
+          var customerEmail = packed.userEmail || '';
           var lines = [
             'Form version: v2',
             'Vehicle: ' + vehicleLabel(),
             'Wheel type: ' + state.style,
             'Design: ' + state.design,
             'Timeline: ' + (state.timeline || 'Not specified'),
-            'Preferred contact: ' + quote.method,
-            'Email: ' + (quote.email || ''),
-            'Phone: ' + (phoneValue || ''),
+            'Contact: ' + quote.method,
+            'Email: ' + (customerEmail || ''),
+            'Phone: ' + (phoneValue || '(not provided)'),
             'Details: ' + ((detailsEl && detailsEl.value.trim()) || '')
           ];
           hiddenBody.value = lines.join('\n');
@@ -878,7 +866,7 @@
     } else if (root.querySelector('[data-v2-form-error]')) {
       var postedEmail = form && form.querySelector('[data-v2-posted-email]');
       var visibleEmail = saveBox && saveBox.querySelector('[data-email]');
-      if (postedEmail && visibleEmail && validEmail(postedEmail.value) && normEmail(postedEmail.value) !== normEmail(fallbackEmail) && !visibleEmail.value) {
+      if (postedEmail && visibleEmail && validEmail(postedEmail.value) && !isSyntheticPostEmail(postedEmail.value) && !visibleEmail.value) {
         visibleEmail.value = postedEmail.value;
       }
       setStep(3);
