@@ -1,0 +1,45 @@
+/* FF Get Quote CTA — reusable button linking to the Build My Quote flow */
+.ff-quote-cta {
+  display: flex;
+  margin: 0 0 20px;
+}
+.ff-quote-cta--right { justify-content: flex-end; }
+.ff-quote-cta--left { justify-content: flex-start; }
+.ff-quote-cta--center { justify-content: center; }
+.ff-quote-cta__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a0a;
+  color: #fff;
+  text-decoration: none;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 700;
+  padding: 13px 32px;
+  border: 1px solid #0a0a0a;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.ff-quote-cta__btn:hover {
+  background: #fff;
+  color: #0a0a0a;
+}
+.ff-quote-cta--product {
+  justify-content: stretch;
+  margin: 14px 0 0;
+}
+.ff-quote-cta--product .ff-quote-cta__btn {
+  width: 100%;
+  background: transparent;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.72);
+}
+.ff-quote-cta--product .ff-quote-cta__btn:hover {
+  background: #fff;
+  color: #111;
+}
+@media (max-width: 749px) {
+  .ff-quote-cta { justify-content: stretch; }
+  .ff-quote-cta__btn { width: 100%; }
+}
