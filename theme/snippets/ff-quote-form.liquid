@@ -81,10 +81,10 @@
       <input class="ff-build__input" id="ff-rear-{{ section.id }}" type="text" name="contact[rear_size]"
         placeholder="e.g. 20x11" value="" data-spec-field>
     </div>
-    <div class="ff-quote__field ff-quote__specs">
+    <div class="ff-quote__field ff-quote__specs ff-quote__field--full ff-quote__field--finish">
       <label class="ff-build__label" for="ff-finish-{{ section.id }}">Finish</label>
-      <input class="ff-build__input" id="ff-finish-{{ section.id }}" type="text" name="contact[finish]"
-        placeholder="Brushed, polished, gloss black…" value="" data-spec-field>
+      <input class="ff-build__input" id="ff-finish-{{ section.id }}" type="hidden" name="contact[finish]"
+        value="" data-spec-field data-ff-finish-input>
     </div>
     <div class="ff-quote__field ff-quote__field--full">
       <label class="ff-build__label" for="ff-notes-{{ section.id }}">Notes</label>

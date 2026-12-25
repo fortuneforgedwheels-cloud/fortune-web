@@ -244,6 +244,10 @@
           <script>location.replace('/pages/faq?view=forgeflow');</script>
         {%- endif -%}
         {{ content_for_header }}
+        {{ 'ff-finish-picker.css' | asset_url | stylesheet_tag }}
+        {% render 'ff-finish-picker-assets' %}
+        <script src="{{ 'ff-finish-catalog.js' | asset_url }}"></script>
+        <script src="{{ 'ff-finish-picker.js' | asset_url }}"></script>
         {%- assign ff_chrome_addon_global = all_products['chrome-finish-surcharge'] -%}
         <script>
           window.FF_CHROME_SURCHARGE = Object.assign({}, window.FF_CHROME_SURCHARGE || {}, {
@@ -297,10 +301,11 @@
             }
 
             function isChrome(val) {
-              return String(val || '')
+              var key = String(val || '')
                 .replace(/\s*\(\+\$?\d+.*?\)\s*$/i, '')
                 .trim()
-                .toLowerCase() === 'chrome';
+                .toLowerCase();
+              return key === 'chrome' || key === 'black chrome' || key === 'chrome gold' || key === 'triple chrome' || key === '24k gold chrome';
             }
 
             function readColor(title) {
