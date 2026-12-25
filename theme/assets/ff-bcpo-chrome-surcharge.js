@@ -17,10 +17,11 @@
   }
 
   function isChromeValue(value) {
-    return String(value || '')
+    var key = String(value || '')
       .replace(/\s*\(\+\$?\d+.*?\)\s*$/i, '')
       .trim()
-      .toLowerCase() === 'chrome';
+      .toLowerCase();
+    return key === 'chrome' || key === 'black chrome' || key === 'chrome gold' || key === 'triple chrome' || key === '24k gold chrome';
   }
 
   function patchVirtualOptions(data) {
