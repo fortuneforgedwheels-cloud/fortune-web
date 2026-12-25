@@ -450,7 +450,10 @@
       if (field) {
         field.classList.add('ff-quote__field--finish', 'ff-quote__field--full');
         var quoteLabel = field.querySelector('label');
-        if (quoteLabel) quoteLabel.hidden = true;
+        if (quoteLabel) {
+          quoteLabel.hidden = true;
+          quoteLabel.style.display = 'none';
+        }
       }
       var host = document.createElement('div');
       host.className = 'ff-fp-mount';

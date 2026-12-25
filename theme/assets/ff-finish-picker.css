@@ -261,6 +261,10 @@
   display: none !important;
 }
 
+.ff-v2__finish > label[hidden] {
+  display: none !important;
+}
+
 @media (max-width: 599px) {
   .ff-fp__grid {
     max-height: 300px;
