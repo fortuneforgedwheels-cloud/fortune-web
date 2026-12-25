@@ -249,6 +249,18 @@
   display: none;
 }
 
+.ff-pdp-config__field--finish {
+  grid-column: 1 / -1;
+}
+
+.ff-option-acc__panel .ff-fp {
+  margin-top: 8px;
+}
+
+.ff-option-acc[data-ff-fp-ready="1"] .ff-option-tiles {
+  display: none !important;
+}
+
 @media (max-width: 599px) {
   .ff-fp__grid {
     max-height: 300px;

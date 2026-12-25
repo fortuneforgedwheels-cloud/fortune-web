@@ -12,8 +12,6 @@
   }
 
   function selectedFinish(root) {
-    var input = root.querySelector('[data-ff-xd-finish-input]');
-    if (input && String(input.value || '').trim()) return String(input.value).trim();
     var active = root.querySelector('[data-ff-xd-finish].is-selected');
     return active ? active.getAttribute('data-ff-xd-finish') || '' : '';
   }
@@ -52,8 +50,6 @@
       }
     });
     clearActiveSheen(root);
-    var finishInput = root.querySelector('[data-ff-xd-finish-input]');
-    if (finishInput) finishInput.value = '';
   }
 
   function applyFinishSelection(root, optionBtn) {
@@ -121,7 +117,7 @@
 
   function syncFinish(root) {
     var finishInput = root.querySelector('[data-ff-xd-finish-input]');
-    if (finishInput && !String(finishInput.value || '').trim()) finishInput.value = selectedFinish(root);
+    if (finishInput) finishInput.value = selectedFinish(root);
   }
 
   function openCartDrawer() {

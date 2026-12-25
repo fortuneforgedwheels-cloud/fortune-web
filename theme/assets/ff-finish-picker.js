@@ -115,8 +115,43 @@
   }
 
   function installBcpoPatch() {
-    patchVirtualOptions(window.bcpo_data);
-    if (window.bcpo && window.bcpo.data) patchVirtualOptions(window.bcpo.data);
+    // Leave the product option lists exactly as the store already defines them.
+  }
+
+  function ensureOption(select, value) {
+    if (!select || select.tagName !== 'SELECT' || !value) return;
+    var exists = Array.prototype.some.call(select.options, function (opt) {
+      return opt.value === value || String(opt.textContent || '').trim() === value;
+    });
+    if (exists) return;
+    var opt = document.createElement('option');
+    opt.value = value;
+    opt.textContent = value;
+    select.appendChild(opt);
+  }
+
+  function findBcpoSelect(title) {
+    var wanted = normalize(title);
+    var labels = document.querySelectorAll('.bcpo-title, .bcpo-front-dd-label, .bcpo-label, .selector-wrapper label');
+    for (var i = 0; i < labels.length; i++) {
+      var label = normalize(labels[i].textContent).split(':')[0].trim();
+      if (label !== wanted) continue;
+      var wrap = wrapperForLabel(labels[i]);
+      var field = wrap && wrap.querySelector('select');
+      if (field) return field;
+    }
+    return null;
+  }
+
+  function syncNativeFinish(title, value) {
+    var native = findBcpoSelect(title);
+    if (!native || !value) return;
+    ensureOption(native, value);
+    if (native.value !== value) {
+      native.value = value;
+      native.dispatchEvent(new Event('input', { bubbles: true }));
+      native.dispatchEvent(new Event('change', { bubbles: true }));
+    }
   }
 
   function setExpanded(root, open) {
@@ -317,70 +352,92 @@
     if (current && findFinish(current)) select.value = findFinish(current).name;
   }
 
-  function mountBcpo() {
-    var labels = document.querySelectorAll('.bcpo-title, .bcpo-front-dd-label, .bcpo-label, .selector-wrapper label');
-    for (var i = 0; i < labels.length; i++) {
-      var title = normalize(labels[i].textContent).split(':')[0].trim();
-      if (!COLOR_TITLES[title]) continue;
-      var wrap = wrapperForLabel(labels[i]);
-      if (!wrap || wrap.getAttribute('data-ff-fp-ready') === '1' || wrap.querySelector('[data-ff-finish-picker]')) continue;
-      var field = wrap.querySelector('select');
-      if (!field) continue;
-      if (wrap.closest('[hidden], [data-ff-826m-hide-certified]')) {
-        var hiddenHost = wrap.closest('[data-ff-826m-hide-certified]');
-        if (hiddenHost && hiddenHost.offsetParent === null && hiddenHost.hidden) continue;
-      }
-      if (field.offsetParent === null && wrap.offsetParent === null) continue;
-      wrap.setAttribute('data-ff-fp-ready', '1');
-      labels[i].classList.add('ff-fp-host-hidden');
-      labels[i].hidden = true;
-      var pricing = pricingForTitle(title) || priceMapFromValues(
-        Array.prototype.map.call(field.options, function (opt) {
-          return { key: opt.value || opt.text, price: 0 };
-        })
-      );
-      ensureSelectOptions(field, pricing);
-      field.classList.add('ff-fp-host-hidden');
-      field.setAttribute('tabindex', '-1');
-      field.setAttribute('aria-hidden', 'true');
-      var mountHost = document.createElement('div');
-      mountHost.className = 'ff-fp-mount';
-      wrap.appendChild(mountHost);
-      mount(mountHost, {
-        label: title === 'FACE COLOR' ? 'Face finish' : title === 'RING COLOR' ? 'Ring finish' : 'Wheel finish',
-        field: field,
-        pricing: pricing,
-        value: field.value,
-        open: true,
-      });
-    }
-  }
-
-  function mountNativeSelect(select, label) {
+  function mountFinishSelect(select, label, nativeTitle) {
     if (!select || select.getAttribute('data-ff-fp-bound') === '1') return;
+    if (select.options.length < 2) return;
     select.setAttribute('data-ff-fp-bound', '1');
-    var title = select.getAttribute('data-ff-826m-color-select') || '';
-    var pricing = (title && pricingForTitle(title)) || priceMapFromValues(
-      Array.prototype.map.call(select.options, function (opt) {
-        return { key: opt.value || opt.text, price: 0 };
-      })
-    );
-    ensureSelectOptions(select, pricing);
+    var pricing = pricingForTitle(nativeTitle || 'COLOR') || pricingForTitle('FACE COLOR');
     select.classList.add('ff-fp-host-hidden');
-    var fieldWrap = select.closest('.ff-826m-path__field, .ff-sbv__finish-panel, label');
-    if (fieldWrap) {
-      var nativeLabel = fieldWrap.querySelector('span, .ff-sbv__builder-label');
-      if (nativeLabel) nativeLabel.hidden = true;
-    }
     var host = document.createElement('div');
     host.className = 'ff-fp-mount';
+    var field = select.closest('.ff-pdp-config__field');
+    if (field) field.classList.add('ff-pdp-config__field--finish');
     select.insertAdjacentElement('afterend', host);
-    mount(host, {
-      label: label || 'Wheel finish',
+    var picker = mount(host, {
+      label: label,
       field: select,
       pricing: pricing,
       value: select.value,
       open: true,
+      onChange: function (value) {
+        ensureOption(select, value);
+        if (nativeTitle) syncNativeFinish(nativeTitle, value);
+      },
+    });
+    select._ffPicker = picker;
+  }
+
+  function mountConfiguratorFinishes() {
+    document.querySelectorAll('[data-ff-pdp-config]').forEach(function (root) {
+      var flow = root.querySelector('[data-ff-flow]');
+      if (flow && flow.hidden) return;
+      mountFinishSelect(root.querySelector('[data-ff-finish]'), 'Finish', 'COLOR');
+      mountFinishSelect(root.querySelector('[data-ff-face-finish]'), 'Face finish', 'FACE COLOR');
+      var lip = root.querySelector('[data-ff-lip-finish]');
+      if (lip) {
+        var lipTitle = findBcpoSelect('LIP/BARREL COLOR') ? 'LIP/BARREL COLOR' : 'LIP COLOR';
+        mountFinishSelect(lip, 'Lip finish', lipTitle);
+      }
+    });
+  }
+
+  function beadlockColorTitle(select) {
+    var wrap = select.closest('.selector-wrapper') || select.closest('[class*="bcpo"]') || select.parentElement;
+    var label = wrap && wrap.querySelector('.bcpo-title, .bcpo-front-dd-label, .bcpo-label, label');
+    var title = normalize(label ? label.textContent : '').split(':')[0].trim();
+    if (title === 'FACE COLOR' || title === 'RING COLOR') return title;
+    return '';
+  }
+
+  function mountBeadlockFinishes() {
+    if (!document.querySelector('[data-ff-826m-path], .ff-826m-path')) return;
+    document.querySelectorAll('select[data-ff-826m-color-select="FACE COLOR"], select[data-ff-826m-color-select="RING COLOR"]').forEach(function (select) {
+      var title = select.getAttribute('data-ff-826m-color-select');
+      var acc = select.nextElementSibling;
+      if (!acc || !acc.classList || !acc.classList.contains('ff-option-acc')) return;
+      var panel = acc.querySelector('.ff-option-acc__panel');
+      if (!panel) return;
+      if (acc.getAttribute('data-ff-fp-ready') === '1' && panel.querySelector('[data-ff-finish-picker]')) {
+        var existingTiles = panel.querySelector('.ff-option-tiles');
+        if (existingTiles) {
+          existingTiles.hidden = true;
+          existingTiles.style.display = 'none';
+        }
+        return;
+      }
+      acc.setAttribute('data-ff-fp-ready', '1');
+      var tiles = panel.querySelector('.ff-option-tiles');
+      if (tiles) {
+        tiles.hidden = true;
+        tiles.style.display = 'none';
+      }
+      var host = document.createElement('div');
+      host.className = 'ff-fp-mount';
+      panel.appendChild(host);
+      select._ffPicker = mount(host, {
+        label: title === 'FACE COLOR' ? 'Face finish' : 'Ring finish',
+        field: select,
+        pricing: pricingForTitle(title),
+        value: select.value,
+        open: true,
+        onChange: function (value) {
+          ensureOption(select, value);
+          syncNativeFinish(title, value);
+          var valueEl = acc.querySelector('.ff-option-acc__value');
+          if (valueEl) valueEl.textContent = value;
+          acc.classList.add('has-value');
+        },
+      });
     });
   }
 
@@ -407,54 +464,15 @@
     });
   }
 
-  function mountKnownSelects() {
-    var pairs = [
-      ['[data-ff-sbv-finish-select]', 'Wheel finish'],
-      ['[data-ff-sbv-face-finish-select]', 'Face finish'],
-      ['[data-ff-sbv-barrel-finish-select]', 'Barrel finish'],
-      ['[data-ff-826m-color-select="FACE COLOR"]', 'Face finish'],
-      ['[data-ff-826m-color-select="RING COLOR"]', 'Ring finish'],
-    ];
-    pairs.forEach(function (pair) {
-      document.querySelectorAll(pair[0]).forEach(function (select) {
-        mountNativeSelect(select, pair[1]);
-      });
-    });
-  }
-
-  function mountExclusiveDeals() {
-    document.querySelectorAll('[data-ff-exclusive-deals]').forEach(function (root) {
-      var input = root.querySelector('[data-ff-xd-finish-input]');
-      var hostWrap = root.querySelector('[data-ff-xd-finishes]');
-      if (!input || !hostWrap || hostWrap.getAttribute('data-ff-fp-ready') === '1') return;
-      hostWrap.innerHTML = '';
-      mount(hostWrap, {
-        label: 'Wheel finish',
-        field: input,
-        open: true,
-        onChange: function () {
-          input.dispatchEvent(new Event('change', { bubbles: true }));
-        },
-      });
-    });
-  }
-
   function refreshBoundSelects() {
     document.querySelectorAll('select[data-ff-fp-bound="1"]').forEach(function (select) {
-      var host = select.nextElementSibling;
-      var picker = host && host._ffPicker;
+      var picker = select._ffPicker;
       var selected = picker && picker.classList.contains('is-set')
         ? picker.querySelector('[data-ff-fp-name]').textContent
-        : select.value;
-      var pricing = picker && picker._ffPricing;
-      if (select.options.length < (catalog().finishes || []).length) {
-        ensureSelectOptions(select, pricing);
-      }
-      if (selected && findFinish(selected) && select.value !== findFinish(selected).name) {
-        writeField(select, findFinish(selected).name);
-      }
-      if (!select.value && picker && picker.classList.contains('is-set') && !selected) {
-        applySelection(picker, '', true);
+        : '';
+      if (selected && findFinish(selected)) {
+        ensureOption(select, findFinish(selected).name);
+        if (select.value !== findFinish(selected).name) writeField(select, findFinish(selected).name);
       }
     });
   }
@@ -464,11 +482,9 @@
     booting = true;
     observer.disconnect();
     try {
-      installBcpoPatch();
-      mountBcpo();
       mountQuote();
-      mountKnownSelects();
-      mountExclusiveDeals();
+      mountConfiguratorFinishes();
+      mountBeadlockFinishes();
       refreshBoundSelects();
     } finally {
       booting = false;
@@ -483,7 +499,6 @@
     findFinish: findFinish,
   };
 
-  installBcpoPatch();
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);
   } else {
