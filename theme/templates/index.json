@@ -30,7 +30,7 @@
         "slide_two": {
           "type": "slide",
           "settings": {
-            "use_image": false,
+            "use_image": true,
             "video": "shopify://files/videos/copy_6AD5247A-EAF7-4B4F-A928-8854A090F35B 2.MOV",
             "image": "shopify://shop_images/Mediabymarius-1275.jpg",
             "mobile_image": "shopify://shop_images/Mediabymarius-1275.jpg",
@@ -67,7 +67,7 @@
         "show_hero": true,
         "show_contact_bar": true,
         "contact_email": "support@fortuneforgedwheels.com",
-        "contact_hours": "Mon–Fri 9 a.m.–5 p.m. PST",
+        "contact_hours": "Mon\u2013Fri 9 a.m.\u20135 p.m. PST",
         "contact_phone": "+1.760.998.8686",
         "contact_phone_href": "+17609988686",
         "contact_button_label": "Browse Collection",
@@ -183,138 +183,6 @@
         "padding_bottom": 64
       }
     },
-    "ff_fan_favorites_main": {
-      "type": "ff-fan-favorites",
-      "blocks": {
-        "setup_g8x": {
-          "type": "vehicle_setup",
-          "settings": {
-            "vehicle_label": "BMW G80 / G82 / G87",
-            "card_image": "shopify://shop_images/IMG_2149_2.jpg",
-            "design_default": "",
-            "design_alt_1": "",
-            "design_alt_2": "",
-            "design_alt_3": "",
-            "front_spec": "20x10 ET10",
-            "rear_spec": "20x11 ET10",
-            "full_set_note": "True flush fitment",
-            "beadlock_design": "",
-            "beadlock_spec": "20x11 ET15",
-            "beadlock_note": "True flush fitment · Clears steel & CCB brakes",
-            "finish_options": "Brushed Clear,Polished,Gloss Black,Satin Black,Brushed Gunmetal",
-            "show_price_estimate": false
-          }
-        },
-        "setup_f8x": {
-          "type": "vehicle_setup",
-          "settings": {
-            "vehicle_label": "BMW F80 / F82",
-            "card_image": "shopify://shop_images/IMG_2178.jpg",
-            "design_default": "f-05sr",
-            "design_alt_1": "",
-            "design_alt_2": "",
-            "design_alt_3": "",
-            "front_spec": "20x9.5 ET15",
-            "rear_spec": "20x11 ET37",
-            "full_set_note": "True flush fitment",
-            "full_image_1": "shopify://shop_images/IMG_2167.jpg",
-            "full_image_2": "shopify://shop_images/IMG_2164.jpg",
-            "full_image_3": "shopify://shop_images/IMG_2165.jpg",
-            "beadlock_design": "",
-            "beadlock_spec": "",
-            "beadlock_note": "",
-            "finish_options": "Brushed Clear,Polished,Gloss Black,Satin Black,Brushed Gunmetal",
-            "show_price_estimate": false
-          }
-        },
-        "setup_r8huracan": {
-          "type": "vehicle_setup",
-          "settings": {
-            "vehicle_label": "Audi R8 / Lamborghini Huracan",
-            "card_image": "shopify://shop_images/IMG_2194.jpg",
-            "design_default": "f-05sr",
-            "design_alt_1": "",
-            "design_alt_2": "",
-            "design_alt_3": "",
-            "front_spec": "20x9 ET30",
-            "rear_spec": "21x11 ET26",
-            "full_set_note": "True flush fitment",
-            "full_image_1": "shopify://shop_images/IMG_2195.jpg",
-            "full_image_2": "shopify://shop_images/IMG_2196.jpg",
-            "full_image_3": "shopify://shop_images/IMG_2194.jpg",
-            "beadlock_design": "",
-            "beadlock_spec": "",
-            "beadlock_note": "True flush fitment",
-            "finish_options": "Brushed Clear,Polished,Gloss Black,Satin Black,Brushed Gunmetal",
-            "show_price_estimate": false
-          }
-        },
-        "setup_c7z06": {
-          "type": "vehicle_setup",
-          "settings": {
-            "vehicle_label": "Corvette C7 Z06",
-            "card_image": "shopify://shop_images/IMG_2198.jpg",
-            "design_default": "",
-            "design_alt_1": "",
-            "design_alt_2": "",
-            "design_alt_3": "",
-            "front_spec": "",
-            "rear_spec": "",
-            "full_set_note": "True flush fitment",
-            "full_image_1": "shopify://shop_images/IMG_2197.jpg",
-            "full_image_2": "shopify://shop_images/IMG_2198.jpg",
-            "full_image_3": "shopify://shop_images/IMG_2199.jpg",
-            "beadlock_design": "c7-z06-beadlock",
-            "beadlock_spec": "18x12.5 ET55",
-            "beadlock_note": "Fits both OEM steel & carbon ceramic brakes",
-            "bead_image_1": "shopify://shop_images/IMG_2197.jpg",
-            "bead_image_2": "shopify://shop_images/IMG_2198.jpg",
-            "bead_image_3": "shopify://shop_images/IMG_2199.jpg",
-            "finish_options": "Brushed Clear,Polished,Gloss Black,Satin Black,Brushed Gunmetal",
-            "show_price_estimate": false
-          }
-        }
-      },
-      "block_order": [
-        "setup_g8x",
-        "setup_f8x",
-        "setup_r8huracan",
-        "setup_c7z06"
-      ],
-      "settings": {
-        "show_section": true,
-        "eyebrow": "Fortune Forged",
-        "eyebrow_size": 12,
-        "eyebrow_align": "center",
-        "heading": "Track tested favorites",
-        "subheading": "Our most requested wheel and fitment combinations — sizing already dialed in for these platforms. Pick your finish and we'll build the rest.",
-        "subheading_size": 18,
-        "subheading_align": "center",
-        "card_cta": "Build this setup",
-        "footnote": "Exact fitment, pricing, and any modifications are confirmed by our team before your order ships.",
-        "badge_label": "Track Tested Favorite",
-        "mode_full_label": "Full Set",
-        "mode_full_sublabel": "4 wheels",
-        "mode_bead_label": "Beadlock Rear Pair",
-        "mode_bead_sublabel": "2 wheels",
-        "front_label": "Front",
-        "rear_label": "Rear",
-        "rear_pair_label": "Rear pair",
-        "finish_label": "Finish",
-        "price_each_label": "each",
-        "price_full_set_label": "for a full set of 4",
-        "price_pair_label": "for the pair",
-        "add_to_cart_label": "Add My Setup to Cart",
-        "adding_label": "Adding…",
-        "error_missing_design": "Please choose a wheel design before adding to cart.",
-        "error_cart_failed": "Something went wrong adding this to your cart. Please try again.",
-        "no_fitment_copy": "We're dialing in the exact fitment for this platform. Get a custom quote and a fitment specialist will confirm your perfect spec.",
-        "quote_cta": "Get a custom quote",
-        "quote_link": "/#order",
-        "padding_top": 64,
-        "padding_bottom": 64
-      }
-    },
     "ff_value_props_main": {
       "type": "ff-value-props",
       "blocks": {
@@ -323,7 +191,7 @@
           "settings": {
             "title": "FEA ANALYZED",
             "image": "shopify://shop_images/Screenshot_2026-07-27_at_11.35.47_PM.png",
-            "text": "Every Fortune Forged wheel is engineered from the ground up using advanced Finite Element Analysis (FEA) to optimize strength, rigidity, and weight before production ever begins. Each design is digitally tested to simulate real-world cornering, braking, impact, and load forces, allowing us to remove unnecessary material while reinforcing high-stress areas. The result is a forged wheel that delivers maximum performance, uncompromising safety, and exceptional durability—custom-built for your vehicle rather than adapted from a generic off-the-shelf design.",
+            "text": "Every Fortune Forged wheel is engineered from the ground up using advanced Finite Element Analysis (FEA) to optimize strength, rigidity, and weight before production ever begins. Each design is digitally tested to simulate real-world cornering, braking, impact, and load forces, allowing us to remove unnecessary material while reinforcing high-stress areas. The result is a forged wheel that delivers maximum performance, uncompromising safety, and exceptional durability\u2014custom-built for your vehicle rather than adapted from a generic off-the-shelf design.",
             "link_label": "VIRTUALLY TESTED. REAL-WORLD PROVEN.",
             "link": "shopify://collections/monoblock-wheels"
           }
@@ -333,7 +201,7 @@
           "settings": {
             "title": "LIGHTER",
             "image": "shopify://shop_images/IMG_2128.jpg",
-            "text": "Each wheel is machined from true aerospace grade 6061-T6 forged aluminum. Not cast or flow-formed construction. The forging process produces a denser, stronger grain structure, allowing our engineers to remove unnecessary material while maintaining exceptional structural integrity. The result is a wheel that is up to 25–30% lighter than a comparable cast wheel, reducing unsprung and rotational mass to improve acceleration, braking, steering response, and overall driving performance without compromising strength or durability.",
+            "text": "Each wheel is machined from true aerospace grade 6061-T6 forged aluminum. Not cast or flow-formed construction. The forging process produces a denser, stronger grain structure, allowing our engineers to remove unnecessary material while maintaining exceptional structural integrity. The result is a wheel that is up to 25\u201330% lighter than a comparable cast wheel, reducing unsprung and rotational mass to improve acceleration, braking, steering response, and overall driving performance without compromising strength or durability.",
             "link_label": "FORGED STRENGTH WITHOUT EXCESS WEIGHT",
             "link": "shopify://collections/two-piece-wheels"
           }
@@ -343,7 +211,7 @@
           "settings": {
             "title": "Bespoke",
             "image": "shopify://shop_images/DSC09942.jpg",
-            "text": "We offer a virtually limitless customization to complement your vehicle's aesthetic. Choose from hand brushed, polished, chrome, satin, gloss, or custom powder-coated finishes, paired with bespoke hardware, Fortune Forged center-cap options, and accents. Where noted, wheels are OEM Center Cap Compatible—manufactured to accept your existing compatible factory/OEM center caps. OEM center caps are not manufactured, sold, supplied, or included by Fortune Forged Wheels. Whether configured as a monoblock, two-piece, or a beadlock design, each set is crafted to reflect your vision.",
+            "text": "We offer a virtually limitless customization to complement your vehicle's aesthetic. Choose from hand brushed, polished, chrome, satin, gloss, or custom powder-coated finishes, paired with bespoke hardware, Fortune Forged center-cap options, and accents. Where noted, wheels are OEM Center Cap Compatible\u2014manufactured to accept your existing compatible factory/OEM center caps. OEM center caps are not manufactured, sold, supplied, or included by Fortune Forged Wheels. Whether configured as a monoblock, two-piece, or a beadlock design, each set is crafted to reflect your vision.",
             "link_label": "CUSTOM FINISHES & ONE-OFF BUILDS",
             "link": "shopify://collections/beadlock-wheels"
           }
@@ -633,7 +501,7 @@
             "finish": "Custom finish",
             "hardware": "Gold titanium",
             "location": "Built to order",
-            "writeup": "<p>Fortune Forged Feature built on Fortune Forged forged custom wheels. Fitment was measured around brake clearance, suspension setup, and target stance — then finished to match the car.</p><p>Swap this text in the theme editor with the real build story, owner details, and any supporting mods.</p>",
+            "writeup": "<p>Fortune Forged Feature built on Fortune Forged forged custom wheels. Fitment was measured around brake clearance, suspension setup, and target stance \u2014 then finished to match the car.</p><p>Swap this text in the theme editor with the real build story, owner details, and any supporting mods.</p>",
             "shop_label": "Shop this style",
             "shop_link": "shopify://collections/monoblock-wheels"
           }
@@ -657,7 +525,7 @@
         "eyebrow_size": 12,
         "eyebrow_align": "center",
         "heading": "PROJECT GALLERY",
-        "subheading": "Explore real world Fortune Forged builds. Browse complete vehicle specifications, custom fitment, premium finishes, and full photo galleries—engineered to inspire your next build.",
+        "subheading": "Explore real world Fortune Forged builds. Browse complete vehicle specifications, custom fitment, premium finishes, and full photo galleries\u2014engineered to inspire your next build.",
         "subheading_size": 18,
         "subheading_align": "left",
         "card_cta": "View build",
@@ -974,6 +842,18 @@
         "design_f_827_beadlock_26",
         "design_ff_89_beadlock_27"
       ]
+    },
+    "ff_shop_by_vehicle_home": {
+      "type": "ff-shop-by-vehicle",
+      "settings": {
+        "show_section": true,
+        "heading": "SHOP BY VEHICLE",
+        "go_label": "GO",
+        "go_target": "/#order",
+        "helper": "Select year, make, model, and chassis to match bolt pattern and center bore for your build.",
+        "bar_color": "#0a0a0a",
+        "padding_y": 10
+      }
     }
   },
   "order": [
@@ -981,10 +861,10 @@
     "ff_quote_form_v2",
     "ff_featured_specs_home",
     "ff_top_selling_monoblocks_home",
-    "ff_fan_favorites_main",
     "ff_value_props_main",
     "ff_trust_badges_home",
     "ff_project_gallery_main",
+    "ff_shop_by_vehicle_home",
     "custom_liquid_WpPQRK"
   ]
 }
