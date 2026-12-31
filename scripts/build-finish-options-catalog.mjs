@@ -40,7 +40,7 @@ function swatchMarkup(finish) {
                   alt="${name}"
                   width="512"
                   height="512"
-                  loading="lazy"
+                  loading="eager"
                 >
               </div>
               <figcaption class="ff-fo__swatch-name">${name}</figcaption>

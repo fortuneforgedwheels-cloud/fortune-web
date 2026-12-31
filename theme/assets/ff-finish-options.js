@@ -37,29 +37,29 @@
         });
       });
 
-      if (!('IntersectionObserver' in window) || !groups.length) {
-        if (links[0]) setActive(links[0].getAttribute('data-ff-fo-jump'));
-        return;
+      function syncActiveFromScroll() {
+        if (!groups.length) return;
+        var marker = (nav.getBoundingClientRect().bottom || 0) + 24;
+        var current = groups[0];
+        groups.forEach(function (group) {
+          if (group.getBoundingClientRect().top <= marker) current = group;
+        });
+        setActive(current.id.replace('ff-fo-', ''));
       }
 
-      var observer = new IntersectionObserver(
-        function (entries) {
-          var visible = entries
-            .filter(function (entry) {
-              return entry.isIntersecting;
-            })
-            .sort(function (a, b) {
-              return b.intersectionRatio - a.intersectionRatio;
-            })[0];
-          if (!visible) return;
-          setActive(visible.target.id.replace('ff-fo-', ''));
-        },
-        { rootMargin: '-30% 0px -55% 0px', threshold: [0.15, 0.35, 0.6] }
-      );
+      var ticking = false;
+      function onScroll() {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(function () {
+          syncActiveFromScroll();
+          ticking = false;
+        });
+      }
 
-      groups.forEach(function (group) {
-        observer.observe(group);
-      });
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      syncActiveFromScroll();
     });
   });
 })();
