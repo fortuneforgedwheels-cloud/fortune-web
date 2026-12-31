@@ -1,4 +1,5 @@
 {{ 'ff-finish-options.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'ff-finish-options.js' | asset_url }}" defer></script>
 
 {%- if section.settings.show_section -%}
   <section class="ff-fo" id="ff-fo-{{ section.id }}" data-ff-finish-options>
@@ -41,178 +42,88 @@
       </div>
     </header>
 
-    {%- liquid
-      assign ff_fo_group_open = false
-      assign ff_fo_swatches_open = false
-    -%}
+    <nav class="ff-fo__jump" aria-label="Finish groups" data-ff-fo-jump-nav>
+      <div class="ff-fo__jump-inner">
+        <a class="ff-fo__jump-link" href="#ff-fo-brushed" data-ff-fo-jump="brushed">Brushed</a>
+        <a class="ff-fo__jump-link" href="#ff-fo-polished" data-ff-fo-jump="polished">Polished</a>
+        <a class="ff-fo__jump-link" href="#ff-fo-chrome" data-ff-fo-jump="chrome">Chrome</a>
+        <a class="ff-fo__jump-link" href="#ff-fo-satin" data-ff-fo-jump="satin">Satin</a>
+        <a class="ff-fo__jump-link" href="#ff-fo-gloss" data-ff-fo-jump="gloss">Gloss</a>
+      </div>
+    </nav>
 
     {%- for block in section.blocks -%}
-      {%- case block.type -%}
-        {%- when 'color_group' -%}
-          {%- if ff_fo_swatches_open -%}
-              </div>
-            {%- assign ff_fo_swatches_open = false -%}
-          {%- endif -%}
-          {%- if ff_fo_group_open -%}
-              </div>
-            </div>
-            {%- assign ff_fo_group_open = false -%}
-          {%- endif -%}
-
-          <div class="ff-fo__group" id="ff-fo-group-{{ block.id }}" {{ block.shopify_attributes }}>
-            <div class="ff-fo__group-inner">
-              {%- if block.settings.heading != blank -%}
-                <h2 class="ff-fo__group-title">{{ block.settings.heading | escape }}</h2>
-              {%- endif -%}
-              {%- if block.settings.description != blank -%}
-                <div class="ff-fo__group-copy">{{ block.settings.description }}</div>
-              {%- endif -%}
-              <div class="ff-fo__swatches">
-          {%- assign ff_fo_group_open = true -%}
-          {%- assign ff_fo_swatches_open = true -%}
-
-        {%- when 'swatch' -%}
-          {%- unless ff_fo_group_open -%}
-            <div class="ff-fo__group">
-              <div class="ff-fo__group-inner">
-                <div class="ff-fo__swatches">
-            {%- assign ff_fo_group_open = true -%}
-            {%- assign ff_fo_swatches_open = true -%}
-          {%- endunless -%}
-          {%- if block.settings.name != blank or block.settings.image != blank -%}
-            <figure class="ff-fo__swatch" {{ block.shopify_attributes }}>
-              <div
-                class="ff-fo__swatch-disc{% if block.settings.image != blank %} has-image{% endif %}"
-                style="{% if block.settings.color != blank %}--ff-fo-swatch: {{ block.settings.color }};{% endif %}"
-              >
-                {%- if block.settings.image != blank -%}
-                  {{
-                    block.settings.image
-                    | image_url: width: 640
-                    | image_tag:
-                      class: 'ff-fo__swatch-img',
-                      loading: 'lazy',
-                      widths: '240, 360, 480, 640',
-                      sizes: '(max-width: 749px) 30vw, 140px',
-                      alt: block.settings.name | default: 'Finish swatch'
-                  }}
-                {%- else -%}
-                  <span class="ff-fo__swatch-fallback" aria-hidden="true">
-                    <svg viewBox="0 0 64 64" class="ff-fo__swatch-mark"><path d="M18 14h10l8 18 8-18h10L38 50H26L18 14z" fill="currentColor"/></svg>
-                  </span>
-                {%- endif -%}
-              </div>
-              {%- if block.settings.name != blank -%}
-                <figcaption class="ff-fo__swatch-name">{{ block.settings.name | escape }}</figcaption>
-              {%- endif -%}
-            </figure>
-          {%- endif -%}
-
-        {%- when 'premium_intro' -%}
-          {%- if ff_fo_swatches_open -%}
-              </div>
-            {%- assign ff_fo_swatches_open = false -%}
-          {%- endif -%}
-          {%- if ff_fo_group_open -%}
-              </div>
-            </div>
-            {%- assign ff_fo_group_open = false -%}
-          {%- endif -%}
-
-          <div class="ff-fo__premium" id="ff-fo-premium-{{ block.id }}" {{ block.shopify_attributes }}>
-            {%- if block.settings.image != blank -%}
-              <div class="ff-fo__premium-media">
-                {{
-                  block.settings.image
-                  | image_url: width: 2000
-                  | image_tag:
-                    class: 'ff-fo__premium-img',
-                    loading: 'lazy',
-                    widths: '800, 1200, 1600, 2000',
-                    sizes: '100vw',
-                    alt: block.settings.image_alt | default: block.settings.heading | default: 'Premium Finish'
-                }}
-              </div>
-            {%- endif -%}
-            <div class="ff-fo__premium-copy">
-              {%- if block.settings.heading != blank -%}
-                <h2 class="ff-fo__premium-title">{{ block.settings.heading | escape }}</h2>
-              {%- endif -%}
-              {%- if block.settings.subheading != blank -%}
-                <p class="ff-fo__premium-sub">{{ block.settings.subheading | escape }}</p>
-              {%- endif -%}
-              {%- if block.settings.copy != blank -%}
-                <div class="ff-fo__premium-body">{{ block.settings.copy }}</div>
-              {%- endif -%}
-            </div>
-          </div>
-
-        {%- when 'divider_image' -%}
-          {%- if ff_fo_swatches_open -%}
-              </div>
-            {%- assign ff_fo_swatches_open = false -%}
-          {%- endif -%}
-          {%- if ff_fo_group_open -%}
-              </div>
-            </div>
-            {%- assign ff_fo_group_open = false -%}
-          {%- endif -%}
-
+      {%- if block.type == 'premium_intro' -%}
+        <div class="ff-fo__premium" id="ff-fo-premium-{{ block.id }}" {{ block.shopify_attributes }}>
           {%- if block.settings.image != blank -%}
-            <div class="ff-fo__divider" {{ block.shopify_attributes }}>
+            <div class="ff-fo__premium-media">
               {{
                 block.settings.image
-                | image_url: width: 2200
+                | image_url: width: 2000
                 | image_tag:
-                  class: 'ff-fo__divider-img',
+                  class: 'ff-fo__premium-img',
                   loading: 'lazy',
-                  widths: '900, 1400, 1800, 2200',
+                  widths: '800, 1200, 1600, 2000',
                   sizes: '100vw',
-                  alt: block.settings.image_alt | default: ''
+                  alt: block.settings.image_alt | default: block.settings.heading | default: 'Premium Finish'
               }}
             </div>
           {%- endif -%}
-
-        {%- when 'closing' -%}
-          {%- if ff_fo_swatches_open -%}
-              </div>
-            {%- assign ff_fo_swatches_open = false -%}
-          {%- endif -%}
-          {%- if ff_fo_group_open -%}
-              </div>
-            </div>
-            {%- assign ff_fo_group_open = false -%}
-          {%- endif -%}
-
-          <div class="ff-fo__closing" {{ block.shopify_attributes }}>
-            {%- if block.settings.image != blank -%}
-              <div class="ff-fo__closing-media">
-                {{
-                  block.settings.image
-                  | image_url: width: 2000
-                  | image_tag:
-                    class: 'ff-fo__closing-img',
-                    loading: 'lazy',
-                    widths: '800, 1200, 1600, 2000',
-                    sizes: '(max-width: 989px) 100vw, 920px',
-                    alt: block.settings.image_alt | default: 'Forged Club finish samples'
-                }}
-              </div>
+          <div class="ff-fo__premium-copy">
+            {%- if block.settings.heading != blank -%}
+              <h2 class="ff-fo__premium-title">{{ block.settings.heading | escape }}</h2>
             {%- endif -%}
-            {%- if block.settings.caption != blank -%}
-              <p class="ff-fo__closing-caption">{{ block.settings.caption | escape }}</p>
+            {%- if block.settings.subheading != blank -%}
+              <p class="ff-fo__premium-sub">{{ block.settings.subheading | escape }}</p>
+            {%- endif -%}
+            {%- if block.settings.copy != blank -%}
+              <div class="ff-fo__premium-body">{{ block.settings.copy }}</div>
             {%- endif -%}
           </div>
-      {%- endcase -%}
+        </div>
+      {%- endif -%}
     {%- endfor -%}
 
-    {%- if ff_fo_swatches_open -%}
+    {% render 'ff-finish-options-catalog' %}
+
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'divider_image' and block.settings.image != blank -%}
+        <div class="ff-fo__divider" {{ block.shopify_attributes }}>
+          {{
+            block.settings.image
+            | image_url: width: 2200
+            | image_tag:
+              class: 'ff-fo__divider-img',
+              loading: 'lazy',
+              widths: '900, 1400, 1800, 2200',
+              sizes: '100vw',
+              alt: block.settings.image_alt | default: ''
+          }}
         </div>
-    {%- endif -%}
-    {%- if ff_fo_group_open -%}
+      {%- endif -%}
+
+      {%- if block.type == 'closing' -%}
+        <div class="ff-fo__closing" {{ block.shopify_attributes }}>
+          {%- if block.settings.image != blank -%}
+            <div class="ff-fo__closing-media">
+              {{
+                block.settings.image
+                | image_url: width: 2000
+                | image_tag:
+                  class: 'ff-fo__closing-img',
+                  loading: 'lazy',
+                  widths: '800, 1200, 1600, 2000',
+                  sizes: '(max-width: 989px) 100vw, 920px',
+                  alt: block.settings.image_alt | default: 'Forged Club finish samples'
+              }}
+            </div>
+          {%- endif -%}
+          {%- if block.settings.caption != blank -%}
+            <p class="ff-fo__closing-caption">{{ block.settings.caption | escape }}</p>
+          {%- endif -%}
         </div>
-      </div>
-    {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
   </section>
 {%- endif -%}
 
@@ -264,7 +175,7 @@
     },
     {
       "type": "paragraph",
-      "content": "Add a Color group, then add Swatch blocks under it. Each swatch has its own image upload."
+      "content": "This page shows the Fortune Forged finish catalog, grouped by Brushed, Polished, Chrome, Satin, and Gloss. Hero, premium intro, and closing copy stay editable here."
     }
   ],
   "blocks": [
