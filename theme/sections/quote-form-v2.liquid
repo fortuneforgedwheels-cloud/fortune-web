@@ -1,0 +1,276 @@
+<script>
+(function () {
+  try { localStorage.setItem('ff_form', 'v2'); } catch (e) {}
+  document.cookie = 'ff_form=v2; path=/; max-age=31536000; SameSite=Lax';
+  document.documentElement.setAttribute('data-ff-form', 'v2');
+})();
+</script>
+<style>
+  .section-ff-simple-build { display: none !important; }
+</style>
+{{ 'quote-form-v2.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign ff_mono = section.settings.monoblock_price | default: 2890
+  assign ff_two = section.settings.twopiece_price | default: 3950
+  assign ff_bead = section.settings.beadlock_price | default: 1999
+-%}
+
+<section
+  class="ff-v2"
+  id="quote-v2-{{ section.id }}"
+  data-ff-v2
+  data-webhook="{{ section.settings.webhook_url | escape }}"
+  data-fallback-email="{{ section.settings.fallback_email | default: 'Fortuneforgedwheels@gmail.com' | escape }}"
+  data-price-monoblock="{{ ff_mono }}"
+  data-price-twopiece="{{ ff_two }}"
+  data-price-beadlock="{{ ff_bead }}"
+  data-vehicles-url="{{ 'quote-form-v2-vehicles.json' | asset_url }}"
+  data-designs-url="{{ 'quote-form-v2-designs.json' | asset_url }}"
+>
+  <div class="ff-v2__inner">
+    <p class="ff-v2__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+    <h1 class="ff-v2__title">{{ section.settings.title | escape }}</h1>
+    {%- if section.settings.subtitle != blank -%}
+      <p class="ff-v2__subtitle">{{ section.settings.subtitle | escape }}</p>
+    {%- endif -%}
+    <p class="ff-v2__progress" data-v2-progress>Step 1 of 3 — about 60 seconds</p>
+
+    <dl class="ff-v2__summary" aria-live="polite">
+      <div>
+        <dt>Vehicle</dt>
+        <dd data-sum-vehicle>—</dd>
+      </div>
+      <div>
+        <dt>Wheel type</dt>
+        <dd data-sum-style>—</dd>
+      </div>
+      <div>
+        <dt>Design</dt>
+        <dd data-sum-design>—</dd>
+      </div>
+      <div>
+        <dt>Starting price</dt>
+        <dd data-sum-price>—</dd>
+      </div>
+    </dl>
+
+    <div class="ff-v2__panel" data-v2-panel="1">
+      <h2 class="ff-v2__panel-title" tabindex="-1">What do you drive?</h2>
+      <p class="ff-v2__copy">Choose your year, make, and model. If it is not listed, type it in.</p>
+      <div class="ff-v2__fields">
+        <div>
+          <label class="ff-v2__label" for="ff-v2-year-{{ section.id }}">Year</label>
+          <select class="ff-v2__select" id="ff-v2-year-{{ section.id }}" data-v2-year>
+            <option value="">Year</option>
+          </select>
+        </div>
+        <div>
+          <label class="ff-v2__label" for="ff-v2-make-{{ section.id }}">Make</label>
+          <select class="ff-v2__select" id="ff-v2-make-{{ section.id }}" data-v2-make>
+            <option value="">Make</option>
+          </select>
+        </div>
+        <div>
+          <label class="ff-v2__label" for="ff-v2-model-{{ section.id }}">Model</label>
+          <select class="ff-v2__select" id="ff-v2-model-{{ section.id }}" data-v2-model>
+            <option value="">Model</option>
+          </select>
+        </div>
+        <div data-v2-other hidden>
+          <label class="ff-v2__label" for="ff-v2-other-{{ section.id }}">Your vehicle</label>
+          <input class="ff-v2__input" id="ff-v2-other-{{ section.id }}" data-v2-other-input type="text" autocomplete="off" placeholder="Year, make, and model">
+        </div>
+      </div>
+      <p class="ff-v2__error" data-v2-step1-error hidden role="alert"></p>
+      <div class="ff-v2__actions">
+        <button type="button" class="ff-v2__btn" data-v2-next="2" disabled>Continue</button>
+      </div>
+    </div>
+
+    <div class="ff-v2__panel" data-v2-panel="2" hidden>
+      <h2 class="ff-v2__panel-title" tabindex="-1">Choose your wheel type</h2>
+      <p class="ff-v2__copy">Pick a type, then a design. Nothing is selected until you choose.</p>
+      <div class="ff-v2__types" role="group" aria-label="Wheel type">
+        <button type="button" class="ff-v2__choice" data-style="Monoblock" aria-pressed="false">
+          <span class="ff-v2__choice-name">Monoblock</span>
+          <span class="ff-v2__choice-meta">Full sets starting at {{ ff_mono | times: 100 | money_without_trailing_zeros }}</span>
+        </button>
+        <button type="button" class="ff-v2__choice" data-style="2-Piece" aria-pressed="false">
+          <span class="ff-v2__choice-name">2-Piece</span>
+          <span class="ff-v2__choice-meta">Full sets starting at {{ ff_two | times: 100 | money_without_trailing_zeros }}</span>
+        </button>
+        <button type="button" class="ff-v2__choice" data-style="Beadlock" aria-pressed="false">
+          <span class="ff-v2__choice-name">Beadlock</span>
+          <span class="ff-v2__choice-meta">From {{ ff_bead | times: 100 | money_without_trailing_zeros }} / pair</span>
+        </button>
+      </div>
+      <div class="ff-v2__designs" data-v2-designs>
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'design' and block.settings.name != blank -%}
+            <button
+              type="button"
+              class="ff-v2__design"
+              data-design="{{ block.settings.name | escape }}"
+              data-design-type="{{ block.settings.wheel_type | escape }}"
+              aria-pressed="false"
+              {{ block.shopify_attributes }}
+            >
+              {%- liquid
+                assign ff_design_image = block.settings.image
+                if ff_design_image == blank and block.settings.product != blank
+                  assign ff_design_image = block.settings.product.featured_image
+                endif
+              -%}
+              {%- if ff_design_image != blank -%}
+                {{
+                  ff_design_image
+                  | image_url: width: 640
+                  | image_tag:
+                    class: 'ff-v2__design-img',
+                    alt: block.settings.name,
+                    loading: 'lazy',
+                    widths: '160, 320, 640'
+                }}
+              {%- else -%}
+                <svg class="ff-v2__wheel" viewBox="0 0 80 80" aria-hidden="true">
+                  <circle cx="40" cy="40" r="36" fill="none" stroke="currentColor" stroke-width="3"></circle>
+                  <circle cx="40" cy="40" r="8" fill="none" stroke="currentColor" stroke-width="2"></circle>
+                </svg>
+              {%- endif -%}
+              <span class="ff-v2__design-name">{{ block.settings.name | escape }}</span>
+            </button>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+      <button type="button" class="ff-v2__more" data-v2-more hidden>Show more designs</button>
+      <div class="ff-v2__specials">
+        <button type="button" class="ff-v2__design ff-v2__design--custom" data-v2-special="Request a custom design" aria-pressed="false">
+          <span class="ff-v2__design-name">Request a custom design</span>
+          <span class="ff-v2__design-meta">Want something that is not in the grid?</span>
+        </button>
+      </div>
+      <div class="ff-v2__save" data-v2-save>
+        <p class="ff-v2__label">Where should we reach out</p>
+        <div class="ff-v2__methods" role="group" aria-label="Where should we reach out">
+          <button type="button" class="ff-v2__choice ff-v2__method is-selected" data-method="email" aria-pressed="true">Email</button>
+          <button type="button" class="ff-v2__choice ff-v2__method" data-method="phone" aria-pressed="false">Text / Call</button>
+        </div>
+        <div data-field="email">
+          <label class="ff-v2__label" for="ff-v2-save-email-{{ section.id }}">Email</label>
+          <input class="ff-v2__input" id="ff-v2-save-email-{{ section.id }}" data-email type="email" autocomplete="email" inputmode="email">
+          <p class="ff-v2__error" data-error="email" hidden role="alert"></p>
+        </div>
+        <div data-field="phone" hidden>
+          <label class="ff-v2__label" for="ff-v2-save-phone-{{ section.id }}">Mobile number</label>
+          <input class="ff-v2__input" id="ff-v2-save-phone-{{ section.id }}" data-phone type="tel" autocomplete="tel" inputmode="tel">
+          <p class="ff-v2__error" data-error="phone" hidden role="alert"></p>
+        </div>
+        <button type="button" class="ff-v2__second" data-add-second>+ Add a second way to reach me (optional)</button>
+        <p class="ff-v2__consent">Saving your build lets us email or text this quote follow-up. No payment needed.</p>
+      </div>
+      <p class="ff-v2__error" data-v2-step2-error hidden role="alert"></p>
+      <div class="ff-v2__actions">
+        <button type="button" class="ff-v2__back" data-v2-back="1">Back</button>
+        <button type="button" class="ff-v2__btn" data-v2-next="3" disabled>Continue</button>
+      </div>
+    </div>
+
+    <div class="ff-v2__panel" data-v2-panel="3" hidden>
+      <h2 class="ff-v2__panel-title" tabindex="-1">Submit your quote</h2>
+      <p class="ff-v2__copy">Submit your quote for a reply from the team.</p>
+      {%- assign ff_v2_form_id = 'FFQuoteForm-v2-' | append: section.id -%}
+      {%- form 'contact', id: ff_v2_form_id, class: 'ff-quote ff-v2__form', novalidate: 'novalidate' -%}
+        {%- if form.posted_successfully? -%}
+          <div class="ff-v2__success" role="status" data-ff-quote-success>
+            <p>We received your quote. We will reply within 24 hours by your preferred method.</p>
+          </div>
+        {%- endif -%}
+        {%- if form.errors -%}
+          <div class="ff-v2__error" data-v2-form-error role="alert">{{ form.errors | default_errors }}</div>
+        {%- endif -%}
+
+        <input type="hidden" name="contact[form_name]" value="Fortune Forged Build Quote">
+        <input type="hidden" name="contact[form_version]" value="v2">
+        <input type="hidden" name="contact[vehicle]" data-v2-hidden-vehicle value="">
+        <input type="hidden" name="contact[wheel_type]" data-v2-hidden-style value="">
+        <input type="hidden" name="contact[design]" data-v2-hidden-design value="">
+        <input type="hidden" name="contact[timeline]" data-v2-hidden-timeline value="">
+        <input type="hidden" name="contact[contact_method]" data-v2-hidden-method value="">
+        {%- comment -%} Shopify only accepts contact[email] from type="email". Step 2 collects the address; this field is what gets posted. {%- endcomment -%}
+        <input type="email" class="ff-v2__posted-email" name="contact[email]" data-v2-posted-email autocomplete="off" tabindex="-1" aria-hidden="true" value="{% if form.email %}{{ form.email | escape }}{% endif %}">
+        <input type="hidden" name="contact[phone]" data-v2-hidden-phone value="">
+        <input type="hidden" name="contact[body]" data-v2-hidden-body value="">
+
+        <input type="hidden" name="contact[name]" data-v2-name value="{% if form.name %}{{ form.name | escape }}{% elsif customer %}{{ customer.name | escape }}{% endif %}">
+
+        <p class="ff-v2__label">Purchase timeline</p>
+        <div class="ff-v2__times" role="group" aria-label="Purchase timeline">
+          <button type="button" class="ff-v2__choice" data-timeline="Ready Now" aria-pressed="false">Ready Now</button>
+          <button type="button" class="ff-v2__choice" data-timeline="1-2 Weeks" aria-pressed="false">1-2 Weeks</button>
+          <button type="button" class="ff-v2__choice" data-timeline="A Few Months Out" aria-pressed="false">A Few Months Out</button>
+        </div>
+
+        <div class="ff-v2__extra">
+          <label class="ff-v2__label" for="ff-v2-details-{{ section.id }}">Specs, color, finish, or anything else (optional)</label>
+          <input class="ff-v2__input" id="ff-v2-details-{{ section.id }}" data-v2-details type="text" name="contact[details]" autocomplete="off" placeholder="Optional">
+        </div>
+
+        <div class="ff-v2__sticky">
+          <button type="submit" class="ff-v2__btn ff-v2__btn--full">Submit my quote</button>
+          <p class="ff-v2__reassure">No payment needed. The team will reply within 24 hours.</p>
+        </div>
+        <div class="ff-v2__actions">
+          <button type="button" class="ff-v2__back" data-v2-back="2">Back</button>
+        </div>
+      {%- endform -%}
+    </div>
+  </div>
+</section>
+<script src="{{ 'quote-form-v2.js' | asset_url }}" defer></script>
+<script src="{{ 'ff-quote-submitted.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Quote form v2",
+  "tag": "section",
+  "class": "section-quote-form-v2",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Fortune Forged" },
+    { "type": "text", "id": "title", "label": "Heading", "default": "Custom Forged Wheels Built for Your Vehicle" },
+    { "type": "textarea", "id": "subtitle", "label": "Subtitle", "default": "Three steps. Tell us your vehicle, choose a setup, request a build." },
+    { "type": "text", "id": "monoblock_price", "label": "Monoblock starting price", "default": "2890" },
+    { "type": "text", "id": "twopiece_price", "label": "2-Piece starting price", "default": "3950" },
+    { "type": "text", "id": "beadlock_price", "label": "Beadlock starting price", "default": "1999" },
+    { "type": "text", "id": "webhook_url", "label": "Abandoned lead webhook URL", "info": "Leave blank until the Airtable or Zapier URL is ready." },
+    { "type": "text", "id": "fallback_email", "label": "Inbox for phone-only quotes", "default": "Fortuneforgedwheels@gmail.com" },
+    { "type": "text", "id": "trust_builds", "label": "Trust line — builds", "default": "Customer builds" },
+    { "type": "text", "id": "trust_turnaround", "label": "Trust line — turnaround", "default": "Reply within 24 hours" },
+    { "type": "text", "id": "trust_forged", "label": "Trust line — forged", "default": "Forged, made to order" }
+  ],
+  "blocks": [
+    {
+      "type": "design",
+      "name": "Design",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Design name" },
+        {
+          "type": "select",
+          "id": "wheel_type",
+          "label": "Wheel type",
+          "default": "Monoblock",
+          "options": [
+            { "value": "Monoblock", "label": "Monoblock" },
+            { "value": "2-Piece", "label": "2-Piece" },
+            { "value": "Beadlock", "label": "Beadlock" }
+          ]
+        },
+        { "type": "product", "id": "product", "label": "Product listing" },
+        { "type": "image_picker", "id": "image", "label": "Wheel image", "info": "Optional. Replaces the product listing photo for this box." }
+      ]
+    }
+  ],
+  "max_blocks": 40,
+  "presets": [{ "name": "Quote form v2" }]
+}
+{% endschema %}

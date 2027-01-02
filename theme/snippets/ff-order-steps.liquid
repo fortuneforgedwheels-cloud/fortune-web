@@ -1,0 +1,81 @@
+{%- comment -%}
+  FF Order Steps — decorative "how ordering works" section for the PDP.
+  Optional params: eyebrow, heading, subheading, cta_label, contact_email
+{%- endcomment -%}
+{{ 'ff-order-steps.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign os_eyebrow = eyebrow | default: 'How ordering works'
+  assign os_heading = heading | default: 'From quote to your driveway'
+  assign os_sub = subheading | default: 'Five steps. One Fortune Forged specialist the whole way.'
+  assign os_cta = cta_label | default: 'Start your build'
+  assign os_email = contact_email | default: 'support@fortuneforgedwheels.com'
+-%}
+
+<section class="ff-steps" data-ff-steps aria-label="How ordering works">
+  <div class="ff-steps__inner">
+    <div class="ff-steps__head">
+      <div>
+        <p class="ff-steps__eyebrow">{{ os_eyebrow }}</p>
+        <h2 class="ff-steps__title">{{ os_heading }}</h2>
+        <p class="ff-steps__sub">{{ os_sub }}</p>
+      </div>
+      {%- if os_cta != blank -%}
+        <div class="ff-steps__cta">
+          <button type="button" class="ff-steps__btn" data-ff-steps-cta>{{ os_cta }}</button>
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="ff-steps__grid">
+      <div class="ff-steps__item">
+        <p class="ff-steps__num">01</p>
+        <h3 class="ff-steps__item-title">Choose your wheel</h3>
+        <p class="ff-steps__item-copy">Pick your design, then choose sizes and finish in the builder above and see your price in minutes.</p>
+      </div>
+      <div class="ff-steps__item">
+        <p class="ff-steps__num">02</p>
+        <h3 class="ff-steps__item-title">Fitment confirmed</h3>
+        <p class="ff-steps__item-copy">A Fortune Forged specialist reaches out, reviews your car, and confirms final fitment and pricing with you.</p>
+      </div>
+      <div class="ff-steps__item">
+        <p class="ff-steps__num">03</p>
+        <h3 class="ff-steps__item-title">Official invoice</h3>
+        <p class="ff-steps__item-copy">Everything is finalized on an official invoice. Pay securely by card, PayPal, or Affirm — deposit options available where offered.</p>
+      </div>
+      <div class="ff-steps__item">
+        <p class="ff-steps__num">04</p>
+        <h3 class="ff-steps__item-title">Built to order</h3>
+        <p class="ff-steps__item-copy">Your wheels are forged and CNC machined for your exact car. Your estimated build time is confirmed on your invoice.</p>
+      </div>
+      <div class="ff-steps__item">
+        <p class="ff-steps__num">05</p>
+        <h3 class="ff-steps__item-title">Delivered to your door</h3>
+        <p class="ff-steps__item-copy">Free shipping in the contiguous US. Fully tracked, carefully packaged, and ready to mount.</p>
+      </div>
+    </div>
+
+    {%- if os_email != blank -%}
+      <p class="ff-steps__foot">Questions before you start? Email us at <a href="mailto:{{ os_email }}">{{ os_email }}</a>.</p>
+    {%- endif -%}
+  </div>
+</section>
+
+<script>
+  (function () {
+    var btns = document.querySelectorAll('[data-ff-steps-cta]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener('click', function () {
+        var target =
+          document.querySelector('[data-ff-pdp-configurator]') ||
+          document.querySelector('.ff-pdp-config') ||
+          document.querySelector('form[action*="/cart/add"]');
+        if (target && target.scrollIntoView) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+    }
+  })();
+</script>

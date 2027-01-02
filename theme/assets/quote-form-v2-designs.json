@@ -1,0 +1,32 @@
+{
+  "designs": [
+    {"name": "F-05SR", "type": "Monoblock", "art": "five"},
+    {"name": "F-05X", "type": "Monoblock", "art": "mesh"},
+    {"name": "F-07R", "type": "Monoblock", "art": "split"},
+    {"name": "F-01S", "type": "Monoblock", "art": "dish"},
+    {"name": "F-359", "type": "Monoblock", "art": "five"},
+    {"name": "F-04S", "type": "Monoblock", "art": "mesh"},
+    {"name": "F11-R", "type": "Monoblock", "art": "split"},
+    {"name": "F12-R", "type": "Monoblock", "art": "five"},
+    {"name": "F-826", "type": "Monoblock", "art": "mesh"},
+    {"name": "FF-06", "type": "Monoblock", "art": "split"},
+    {"name": "F-827", "type": "Monoblock", "art": "dish"},
+    {"name": "Style 21", "type": "Monoblock", "art": "five"},
+    {"name": "1000M Styled", "type": "Monoblock", "art": "mesh"},
+    {"name": "992 GT3 Styled", "type": "Monoblock", "art": "five"},
+    {"name": "Aero 2", "type": "Monoblock", "art": "split"},
+    {"name": "FSR-10", "type": "2-Piece", "art": "split"},
+    {"name": "FSR-11", "type": "2-Piece", "art": "five"},
+    {"name": "FSR-12", "type": "2-Piece", "art": "mesh"},
+    {"name": "FF-RS", "type": "2-Piece", "art": "dish"},
+    {"name": "FF-99", "type": "2-Piece", "art": "five"},
+    {"name": "FF-5", "type": "2-Piece", "art": "mesh"},
+    {"name": "F-S3R", "type": "2-Piece", "art": "split"},
+    {"name": "FF-RS Beadlock", "type": "Beadlock", "art": "bead"},
+    {"name": "FF-99 Beadlock", "type": "Beadlock", "art": "bead"},
+    {"name": "FF-06 Beadlock", "type": "Beadlock", "art": "bead"},
+    {"name": "F-826 Beadlock", "type": "Beadlock", "art": "bead"},
+    {"name": "F-827 Beadlock", "type": "Beadlock", "art": "bead"},
+    {"name": "FF-89 Beadlock", "type": "Beadlock", "art": "bead"}
+  ]
+}

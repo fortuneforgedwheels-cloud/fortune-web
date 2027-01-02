@@ -1,0 +1,27 @@
+{%- comment -%}
+  Adds TRACK AN ORDER to the main nav when that page is not already in the menu.
+  The link opens the Fortune Forged order tracker.
+{%- endcomment -%}
+{%- assign ff_track_url = '/pages/order-tracking' -%}
+{%- assign ff_track_page = pages['order-tracking'] -%}
+{%- if ff_track_page != blank -%}
+  {%- assign ff_track_url = ff_track_page.url -%}
+{%- endif -%}
+{%- assign ff_track_in_menu = false -%}
+{%- for link in menu -%}
+  {%- if link.url == ff_track_url or link.url contains 'order-tracking' or link.url contains 'track-an-order' -%}
+    {%- assign ff_track_in_menu = true -%}
+    {%- break -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- unless ff_track_in_menu -%}
+  <li class="menu-lv-item menu-lv-1 text-left no-megamenu">
+    <a
+      href="{{ ff_track_url }}"
+      class="menu-lv-1__action list-menu__item list-menu__item--end link focus-inset{% if request.path == ff_track_url %} is-active{% endif %}"
+      {% if request.path == ff_track_url %}aria-current="page"{% endif %}
+    >
+      <span class="text">TRACK AN ORDER</span>
+    </a>
+  </li>
+{%- endunless -%}
