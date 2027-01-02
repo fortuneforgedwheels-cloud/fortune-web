@@ -1,0 +1,424 @@
+{{ 'ff-build-tracker.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'ff-build-tracker.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign lookup_order = ''
+  assign lookup_email = ''
+  assign lookup_demo = ''
+  capture lookup_order
+    render 'ff-query-param', key: 'order'
+  endcapture
+  capture lookup_email
+    render 'ff-query-param', key: 'email'
+  endcapture
+  capture lookup_demo
+    render 'ff-query-param', key: 'demo'
+  endcapture
+  assign lookup_order = lookup_order | strip
+  assign lookup_email = lookup_email | strip | downcase
+  assign lookup_demo = lookup_demo | strip | downcase
+
+  assign normalized = lookup_order | upcase | replace: '#', '' | replace: ' ', '' | replace: '-', ''
+  if normalized != blank
+    assign first_char = normalized | slice: 0, 2
+    assign numeric_check = normalized | plus: 0
+    assign numeric_string = numeric_check | append: ''
+    if numeric_string == normalized
+      assign normalized = 'FF' | append: normalized
+    endif
+  endif
+  assign lookup_handle = normalized | downcase
+
+  assign show_demo = false
+  if lookup_demo == '1' or lookup_demo == 'true'
+    assign show_demo = true
+  endif
+  if request.design_mode and lookup_order == blank
+    assign show_demo = true
+  endif
+
+  assign found = false
+  assign lookup_error = ''
+  assign build_order_number = ''
+  assign build_invoice_number = ''
+  assign build_first_name = ''
+  assign build_started_at = ''
+  assign build_product_title = ''
+  assign build_design = ''
+  assign build_series = ''
+  assign build_finish = ''
+  assign build_vehicle = ''
+  assign build_front = ''
+  assign build_rear = ''
+  assign build_fitment = ''
+  assign build_image = ''
+  assign build_fulfillment = ''
+
+  if show_demo
+    assign found = true
+    assign build_order_number = 'FF0000'
+    assign build_invoice_number = 'FF0000'
+    assign build_first_name = 'Alex'
+    assign build_started_at = 'now' | date: '%s' | minus: 2160000 | date: '%Y-%m-%dT%H:%M:%SZ'
+    assign build_product_title = 'F-05SR Forged Monoblock'
+    assign build_design = 'F-05SR'
+    assign build_series = 'Monoblock'
+    assign build_finish = 'Brushed Clear'
+    assign build_vehicle = '2026 BMW M3'
+    assign build_front = '20x10 ET10'
+    assign build_rear = '20x11 ET10'
+    assign build_fitment = 'Front 20x10 ET10 / Rear 20x11 ET10'
+    assign build_fulfillment = 'UNFULFILLED'
+    if section.settings.demo_image != blank
+      assign build_image = section.settings.demo_image | image_url: width: 1400
+    else
+      assign build_image = 'https://fortuneforgedwheels.com/cdn/shop/files/IMG_2316.jpg?v=1785399322'
+    endif
+  elsif lookup_order != blank or lookup_email != blank
+    if lookup_order == blank or lookup_email == blank
+      assign lookup_error = section.settings.missing_fields_text
+    else
+      assign tracker = metaobjects.ff_build_tracker[lookup_handle]
+      if tracker != blank
+        assign stored_email = tracker.email.value | downcase | strip
+        if stored_email == lookup_email
+          assign found = true
+          assign build_order_number = tracker.order_number.value
+          assign build_invoice_number = tracker.invoice_number.value | default: tracker.order_number.value
+          assign build_first_name = tracker.first_name.value
+          assign build_started_at = tracker.started_at.value
+          assign build_product_title = tracker.product_title.value
+          assign build_design = tracker.design.value
+          assign build_series = tracker.series.value
+          assign build_finish = tracker.finish.value
+          assign build_vehicle = tracker.vehicle.value
+          assign build_front = tracker.front_spec.value
+          assign build_rear = tracker.rear_spec.value
+          assign build_fitment = tracker.fitment.value
+          assign build_image = tracker.image_url.value
+          assign build_fulfillment = tracker.fulfillment_status.value
+        endif
+      endif
+
+      if found == false and customer
+        for customer_order in customer.orders
+          assign customer_order_key = customer_order.name | upcase | replace: '#', '' | replace: ' ', ''
+          assign customer_email = customer_order.email | default: customer.email | downcase | strip
+          if customer_order_key == normalized and customer_email == lookup_email
+            assign found = true
+            assign build_order_number = customer_order_key
+            assign build_invoice_number = customer_order_key
+            assign build_first_name = customer.first_name
+            assign build_started_at = customer_order.created_at | date: '%Y-%m-%dT%H:%M:%SZ'
+            assign build_fulfillment = customer_order.fulfillment_status | upcase
+            assign primary_item = customer_order.line_items.first
+            for line_item in customer_order.line_items
+              assign item_title = line_item.title | downcase
+              unless item_title contains 'surcharge' or item_title contains 'selections'
+                assign primary_item = line_item
+                break
+              endunless
+            endfor
+            if primary_item
+              assign build_product_title = primary_item.product.title | default: primary_item.title
+              assign build_design = primary_item.product.title | default: primary_item.title
+              if primary_item.image
+                assign build_image = primary_item.image | image_url: width: 1400
+              endif
+              for property in primary_item.properties
+                assign prop_key = property.first | downcase
+                assign prop_value = property.last
+                if prop_value == blank
+                  continue
+                endif
+                if prop_key contains 'design'
+                  assign build_design = prop_value
+                elsif prop_key contains 'year' or prop_key contains 'vehicle' or prop_key contains 'make'
+                  assign build_vehicle = prop_value
+                elsif prop_key contains 'color' or prop_key contains 'finish'
+                  if build_finish == blank
+                    assign build_finish = prop_value
+                  endif
+                elsif prop_key contains 'certified fitment' or prop_key contains 'fitment'
+                  assign build_fitment = prop_value
+                endif
+              endfor
+              if primary_item.variant.title != blank and primary_item.variant.title != 'Default Title'
+                if build_fitment == blank
+                  assign build_fitment = primary_item.variant.title
+                endif
+              endif
+            endif
+            break
+          endif
+        endfor
+      endif
+
+      if found == false
+        assign lookup_error = section.settings.not_found_text
+      endif
+    endif
+  endif
+-%}
+
+<section
+  class="ff-track"
+  id="ff-track-{{ section.id }}"
+  data-ff-track
+  data-timeline-url="{{ 'ff-build-timeline.json' | asset_url }}"
+>
+  <div class="ff-track__inner">
+    <p class="ff-track__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+    <h1 class="ff-track__heading">{{ section.settings.heading | escape }}</h1>
+    {%- if section.settings.intro != blank -%}
+      <p class="ff-track__intro">{{ section.settings.intro | escape }}</p>
+    {%- endif -%}
+
+    <form class="ff-track__form" method="get" action="{{ page.url | default: request.path }}" data-ff-track-form>
+      <div class="ff-track__fields">
+        <div>
+          <label class="ff-track__label" for="ff-track-order-{{ section.id }}">{{ section.settings.order_label | escape }}</label>
+          <input
+            class="ff-track__input"
+            id="ff-track-order-{{ section.id }}"
+            type="text"
+            name="order"
+            value="{{ lookup_order | escape }}"
+            placeholder="{{ section.settings.order_placeholder | escape }}"
+            autocomplete="off"
+            required
+          >
+        </div>
+        <div>
+          <label class="ff-track__label" for="ff-track-email-{{ section.id }}">{{ section.settings.email_label | escape }}</label>
+          <input
+            class="ff-track__input"
+            id="ff-track-email-{{ section.id }}"
+            type="email"
+            name="email"
+            value="{{ lookup_email | escape }}"
+            placeholder="{{ section.settings.email_placeholder | escape }}"
+            autocomplete="email"
+            required
+          >
+        </div>
+        <button class="ff-track__submit" type="submit">{{ section.settings.button_label | escape }}</button>
+      </div>
+      {%- if section.settings.help_text != blank -%}
+        <p class="ff-track__help">{{ section.settings.help_text | escape }}</p>
+      {%- endif -%}
+    </form>
+
+    {%- if lookup_error != blank -%}
+      <p class="ff-track__alert" role="alert">{{ lookup_error | escape }}</p>
+    {%- endif -%}
+
+    {%- if found -%}
+      <script type="application/json" id="ff-build-payload">
+        {
+          "orderNumber": {{ build_order_number | json }},
+          "invoiceNumber": {{ build_invoice_number | json }},
+          "firstName": {{ build_first_name | json }},
+          "startedAt": {{ build_started_at | json }},
+          "productTitle": {{ build_product_title | json }},
+          "design": {{ build_design | json }},
+          "series": {{ build_series | json }},
+          "finish": {{ build_finish | json }},
+          "vehicle": {{ build_vehicle | json }},
+          "frontSpec": {{ build_front | json }},
+          "rearSpec": {{ build_rear | json }},
+          "fitment": {{ build_fitment | json }},
+          "imageUrl": {{ build_image | json }},
+          "fulfillmentStatus": {{ build_fulfillment | json }}
+        }
+      </script>
+
+      {%- if build_image != blank -%}
+        <figure class="ff-track__hero">
+          <img src="{{ build_image | escape }}" alt="{{ build_product_title | default: build_design | escape }}" width="1400" height="1400">
+          <figcaption class="ff-track__hero-meta">
+            <span>{{ build_design | default: build_product_title | escape }}</span>
+            <span>{{ build_finish | escape }}</span>
+          </figcaption>
+        </figure>
+      {%- endif -%}
+
+      <div class="ff-track__card">
+        <div class="ff-track__badges">
+          <span class="ff-track__badge" data-ff-order-badge>ORDER {{ build_order_number | escape }}</span>
+          <span class="ff-track__badge ff-track__badge--ok" data-ff-status-badge>ON TRACK</span>
+        </div>
+        <p class="ff-track__hello" data-ff-hello>{% if build_first_name != blank %}Hi {{ build_first_name | escape }},{% else %}Hi,{% endif %}</p>
+        <p class="ff-track__status-kicker">YOUR WHEELS ARE IN</p>
+        <h2 class="ff-track__status-title" data-ff-phase-title>ENGINEERING & DESIGN</h2>
+        <p class="ff-track__phase-copy" data-ff-phase-summary>Your wheels are being confirmed around your vehicle’s exact fitment.</p>
+        <dl class="ff-track__dates">
+          <div>
+            <dt>Production started</dt>
+            <dd data-ff-started></dd>
+          </div>
+          <div>
+            <dt>Typical order to door</dt>
+            <dd data-ff-lead>7–8 weeks</dd>
+          </div>
+        </dl>
+        <div class="ff-track__phasebar-head">
+          <span data-ff-phase-count>PHASE 1 OF 6</span>
+          <span data-ff-percent></span>
+        </div>
+        <ol class="ff-track__phases" data-ff-phasebar></ol>
+        <p class="ff-track__fineprint">{{ section.settings.estimate_note | escape }}</p>
+      </div>
+
+      <div class="ff-track__now">
+        <p class="ff-track__status-kicker" data-ff-now-kicker>HAPPENING NOW</p>
+        <h2 data-ff-now-title></h2>
+        <p class="ff-track__now-detail" data-ff-now-detail></p>
+        <p class="ff-track__now-state" data-ff-now-state>IN PROGRESS</p>
+      </div>
+
+      <div class="ff-track__next" data-ff-next>
+        <p class="ff-track__status-kicker">UP NEXT</p>
+        <h2 data-ff-next-title></h2>
+        <p class="ff-track__now-detail" data-ff-next-detail></p>
+        <p class="ff-track__next-state">UPCOMING</p>
+      </div>
+
+      <div class="ff-track__journey-head">
+        <h2 class="ff-track__journey-title">YOUR BUILD JOURNEY</h2>
+        <p class="ff-track__journey-sub" data-ff-journey-sub>23 steps · about 7–8 weeks order to door</p>
+      </div>
+      <div class="ff-track__accordion" data-ff-accordion></div>
+
+      <div class="ff-track__about">
+        <h2>{{ section.settings.about_heading | escape }}</h2>
+        <p>{{ section.settings.about_text | escape }}</p>
+      </div>
+
+      <div class="ff-track__specs">
+        <h2>YOUR BUILD</h2>
+        <dl data-ff-specs></dl>
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.support_text != blank -%}
+      <p class="ff-track__support">
+        {{ section.settings.support_text | escape }}
+        {%- if section.settings.support_email != blank -%}
+          <a href="mailto:{{ section.settings.support_email | escape }}">{{ section.settings.support_email | escape }}</a>
+        {%- endif -%}
+      </p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "FF Build Tracker",
+  "tag": "section",
+  "class": "section-ff-build-tracker",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Fortune Forged · Order Tracker"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Track Your Build"
+    },
+    {
+      "type": "textarea",
+      "id": "intro",
+      "label": "Intro",
+      "default": "Every Fortune Forged set is built to order. Enter your order or invoice number to see estimated progress from confirmation to delivery."
+    },
+    {
+      "type": "text",
+      "id": "order_label",
+      "label": "Order field label",
+      "default": "Order or invoice number"
+    },
+    {
+      "type": "text",
+      "id": "order_placeholder",
+      "label": "Order field placeholder",
+      "default": "FF1338"
+    },
+    {
+      "type": "text",
+      "id": "email_label",
+      "label": "Email field label",
+      "default": "Email on the order"
+    },
+    {
+      "type": "text",
+      "id": "email_placeholder",
+      "label": "Email field placeholder",
+      "default": "you@email.com"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Track Build"
+    },
+    {
+      "type": "textarea",
+      "id": "help_text",
+      "label": "Help text",
+      "default": "Use the order number from your confirmation email, such as FF1338. The email must match the one used at checkout."
+    },
+    {
+      "type": "textarea",
+      "id": "missing_fields_text",
+      "label": "Missing fields message",
+      "default": "Enter both your order or invoice number and the email on the order."
+    },
+    {
+      "type": "textarea",
+      "id": "not_found_text",
+      "label": "Not found message",
+      "default": "We could not find a build with that order number and email. Check the confirmation email, or contact support with your order number."
+    },
+    {
+      "type": "textarea",
+      "id": "estimate_note",
+      "label": "Estimate note",
+      "default": "Progress is estimated from typical build times and can shift."
+    },
+    {
+      "type": "text",
+      "id": "about_heading",
+      "label": "About heading",
+      "default": "About this tracker"
+    },
+    {
+      "type": "textarea",
+      "id": "about_text",
+      "label": "About text",
+      "default": "This tracker shows estimated progress based on typical Fortune Forged build times. It is not a live feed from production, so actual stages and dates can shift. Every set follows the same standard timeline after the order is placed."
+    },
+    {
+      "type": "textarea",
+      "id": "support_text",
+      "label": "Support text",
+      "default": "Questions about your build? Email "
+    },
+    {
+      "type": "text",
+      "id": "support_email",
+      "label": "Support email",
+      "default": "support@fortuneforgedwheels.com"
+    },
+    {
+      "type": "image_picker",
+      "id": "demo_image",
+      "label": "Theme editor preview image"
+    }
+  ]
+}
+{% endschema %}

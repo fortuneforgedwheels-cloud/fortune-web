@@ -1,0 +1,25 @@
+{% doc %}
+  Reads a query parameter from the current storefront URL.
+  @param {string} key - Query parameter name
+{% enddoc %}
+{%- liquid
+  assign query_key = key | default: '' | downcase
+  assign query_value = ''
+  capture content_for_query_string
+    echo content_for_header
+  endcapture
+  assign page_url = content_for_query_string | split: '"pageurl":"' | last | split: '"' | first | replace: '\/', '/' | replace: '\u0026', '&' | replace: '%40', '@' | replace: '%2B', '+' | replace: '%20', ' '
+  if page_url contains '?'
+    assign query_string = page_url | split: '?' | last
+    assign query_parts = query_string | split: '&'
+    for part in query_parts
+      assign pair = part | split: '='
+      assign pair_key = pair[0] | downcase
+      if pair_key == query_key
+        assign query_value = pair[1] | default: '' | url_decode | strip
+        break
+      endif
+    endfor
+  endif
+  echo query_value
+-%}
