@@ -1,0 +1,152 @@
+{
+  "totalDays": 56,
+  "orderToDoorLabel": "7–8 weeks",
+  "phases": [
+    {
+      "id": "design",
+      "short": "DESIGN",
+      "title": "ENGINEERING & DESIGN",
+      "summary": "Your wheels are being confirmed around your vehicle’s exact fitment.",
+      "days": 4,
+      "steps": [
+        {
+          "title": "Order Confirmed",
+          "detail": "Your order is in the production queue and the build clock has started."
+        },
+        {
+          "title": "Spec Review",
+          "detail": "Fitment, finish, and hardware selections are checked against your vehicle."
+        },
+        {
+          "title": "Build Sheet Locked",
+          "detail": "The machining program is prepared from your confirmed specification."
+        }
+      ]
+    },
+    {
+      "id": "blanks",
+      "short": "BLANKS",
+      "title": "FORGED BLANKS",
+      "summary": "The forged aluminum for your set is being sourced and inspected.",
+      "days": 10,
+      "steps": [
+        {
+          "title": "Billet Allocated",
+          "detail": "Aerospace-grade 6061-T6 aluminum is assigned to your set."
+        },
+        {
+          "title": "Forging",
+          "detail": "The billet is forged into a dense blank ready for machining."
+        },
+        {
+          "title": "Blank Inspection",
+          "detail": "Forged blanks are checked before they enter the CNC queue."
+        }
+      ]
+    },
+    {
+      "id": "cnc",
+      "short": "CNC",
+      "title": "CNC MACHINING",
+      "summary": "Your forged blanks are being precision cut into your wheel design.",
+      "days": 16,
+      "steps": [
+        {
+          "title": "Entered CNC Queue",
+          "detail": "Your blanks are scheduled into the CNC machining queue."
+        },
+        {
+          "title": "Initial CNC Machining",
+          "detail": "Machining has begun. Your blanks are fixtured and the first cuts are made."
+        },
+        {
+          "title": "CNC Turning — Barrel Profiling",
+          "detail": "The barrel is turned to your specified width and lip profile."
+        },
+        {
+          "title": "CNC Milling — Wheel Face",
+          "detail": "The wheel face is milled to your design and concave profile."
+        },
+        {
+          "title": "Precision Spoke Machining",
+          "detail": "Spoke geometry, windows, and edge details are precision cut."
+        },
+        {
+          "title": "Mounting Pad & Offset Machining",
+          "detail": "The hub mounting pad is machined to set your exact offset."
+        },
+        {
+          "title": "Bolt Pattern & Center Bore",
+          "detail": "The bolt pattern and center bore are machined to your vehicle for a hub-centric fit."
+        },
+        {
+          "title": "Final CNC Inspection",
+          "detail": "Every machined dimension is measured and checked against your build sheet before finishing."
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "short": "FINISH",
+      "title": "FINISHING",
+      "summary": "Your wheels are being prepped, finished, and sealed.",
+      "days": 10,
+      "steps": [
+        {
+          "title": "Surface Prep",
+          "detail": "Machined surfaces are cleaned, deburred, and prepared for finish."
+        },
+        {
+          "title": "Finish Application",
+          "detail": "Your selected finish is applied to the faces, barrels, and details."
+        },
+        {
+          "title": "Cure & Seal",
+          "detail": "The finish is cured and sealed for durability."
+        },
+        {
+          "title": "Finish Inspection",
+          "detail": "Color, coverage, and surface quality are checked before assembly."
+        }
+      ]
+    },
+    {
+      "id": "qc",
+      "short": "QC",
+      "title": "QUALITY CONTROL",
+      "summary": "Every wheel is tested and inspected before it is approved to ship.",
+      "days": 6,
+      "steps": [
+        {
+          "title": "Dimensional Check",
+          "detail": "Width, offset, bolt pattern, and center bore are verified against your spec."
+        },
+        {
+          "title": "Balance & Runout",
+          "detail": "Each wheel is checked for balance and runout before packing."
+        },
+        {
+          "title": "Final Approval",
+          "detail": "The set is photographed, approved, and released for shipment."
+        }
+      ]
+    },
+    {
+      "id": "shipping",
+      "short": "SHIPPING",
+      "title": "SHIPPING",
+      "summary": "Your wheels are packed and on their way to you.",
+      "days": 10,
+      "steps": [
+        {
+          "title": "Packed & Dispatched",
+          "detail": "Your set is packed and handed to the carrier."
+        },
+        {
+          "title": "In Transit",
+          "detail": "Your wheels are moving toward delivery. Carrier tracking is emailed when available."
+        }
+      ]
+    }
+  ]
+}
