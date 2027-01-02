@@ -141,7 +141,8 @@
 
 .ff-v2__types,
 .ff-v2__times,
-.ff-v2__methods {
+.ff-v2__methods,
+.ff-v2__contact-fields {
   display: grid;
   gap: 10px;
 }
