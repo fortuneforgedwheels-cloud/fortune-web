@@ -1,9 +1,0 @@
-{
-  "sections": {
-    "main": {
-      "type": "ff-build-tracker",
-      "settings": {}
-    }
-  },
-  "order": ["main"]
-}
