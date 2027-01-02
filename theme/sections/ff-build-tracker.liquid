@@ -19,15 +19,29 @@
   assign lookup_demo = lookup_demo | strip | downcase
 
   assign normalized = lookup_order | upcase | replace: '#', '' | replace: ' ', '' | replace: '-', ''
-  if normalized != blank
-    assign first_char = normalized | slice: 0, 2
-    assign numeric_check = normalized | plus: 0
-    assign numeric_string = numeric_check | append: ''
-    if numeric_string == normalized
-      assign normalized = 'FF' | append: normalized
+  assign lookup_digits = normalized
+  if normalized contains 'INVOICE'
+    assign lookup_digits = normalized | remove: 'INVOICE'
+  else
+    assign invoice_prefix = normalized | slice: 0, 3
+    if invoice_prefix == 'INV' and normalized.size > 3
+      assign lookup_digits = normalized | remove_first: 'INV'
     endif
   endif
   assign lookup_handle = normalized | downcase
+  assign lookup_handle_ff = ''
+  assign lookup_handle_draft = ''
+  assign lookup_handle_invoice = ''
+  if lookup_digits != blank
+    assign numeric_check = lookup_digits | plus: 0
+    assign numeric_string = numeric_check | append: ''
+    if numeric_string == lookup_digits
+      assign lookup_handle = lookup_digits | downcase
+      assign lookup_handle_ff = 'ff' | append: lookup_digits | downcase
+      assign lookup_handle_draft = 'd' | append: lookup_digits | downcase
+      assign lookup_handle_invoice = 'inv-' | append: lookup_digits | downcase
+    endif
+  endif
 
   assign show_demo = false
   if lookup_demo == '1' or lookup_demo == 'true'
@@ -81,6 +95,39 @@
       assign tracker = metaobjects.ff_build_tracker[lookup_handle]
       if tracker != blank
         assign stored_email = tracker.email.value | downcase | strip
+        if stored_email != lookup_email
+          assign tracker = blank
+        endif
+      endif
+      if tracker == blank and lookup_handle_invoice != blank
+        assign tracker = metaobjects.ff_build_tracker[lookup_handle_invoice]
+        if tracker != blank
+          assign stored_email = tracker.email.value | downcase | strip
+          if stored_email != lookup_email
+            assign tracker = blank
+          endif
+        endif
+      endif
+      if tracker == blank and lookup_handle_ff != blank
+        assign tracker = metaobjects.ff_build_tracker[lookup_handle_ff]
+        if tracker != blank
+          assign stored_email = tracker.email.value | downcase | strip
+          if stored_email != lookup_email
+            assign tracker = blank
+          endif
+        endif
+      endif
+      if tracker == blank and lookup_handle_draft != blank
+        assign tracker = metaobjects.ff_build_tracker[lookup_handle_draft]
+        if tracker != blank
+          assign stored_email = tracker.email.value | downcase | strip
+          if stored_email != lookup_email
+            assign tracker = blank
+          endif
+        endif
+      endif
+      if tracker != blank
+        assign stored_email = tracker.email.value | downcase | strip
         if stored_email == lookup_email
           assign found = true
           assign build_order_number = tracker.order_number.value
@@ -104,7 +151,17 @@
         for customer_order in customer.orders
           assign customer_order_key = customer_order.name | upcase | replace: '#', '' | replace: ' ', ''
           assign customer_email = customer_order.email | default: customer.email | downcase | strip
-          if customer_order_key == normalized and customer_email == lookup_email
+          assign customer_order_match = false
+          if customer_order_key == normalized
+            assign customer_order_match = true
+          endif
+          if lookup_handle_ff != blank
+            assign lookup_ff_key = lookup_handle_ff | upcase
+            if customer_order_key == lookup_ff_key
+              assign customer_order_match = true
+            endif
+          endif
+          if customer_order_match and customer_email == lookup_email
             assign found = true
             assign build_order_number = customer_order_key
             assign build_invoice_number = customer_order_key
@@ -346,7 +403,7 @@
       "type": "text",
       "id": "order_placeholder",
       "label": "Order field placeholder",
-      "default": "FF1338"
+      "default": "FF1338 or 272"
     },
     {
       "type": "text",
@@ -370,7 +427,7 @@
       "type": "textarea",
       "id": "help_text",
       "label": "Help text",
-      "default": "Use the order number from your confirmation email, such as FF1338. The email must match the one used at checkout."
+      "default": "Use your Shopify order number like FF1338, or your QuickBooks invoice number like 272. The email must match the one on the order or invoice."
     },
     {
       "type": "textarea",

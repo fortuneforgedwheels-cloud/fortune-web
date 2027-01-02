@@ -1,17 +1,28 @@
 #!/usr/bin/env node
 /**
- * Sync paid wheel orders into ff_build_tracker metaobjects.
+ * Sync Shopify orders and QuickBooks invoices into ff_build_tracker metaobjects.
  *
- * Requires an Admin API token with read_orders and write_metaobjects:
+ * Shopify:
  *   SHOPIFY_ADMIN_TOKEN=shpat_... node scripts/sync-build-tracker.mjs
  *
- * Giveaway, cap-only, and surcharge-only orders are skipped.
+ * QuickBooks invoices can be passed as a JSON export from the connected
+ * QuickBooks company (MCP invoice list or a saved export):
+ *   QBO_INVOICE_EXPORT=/tmp/qbo-invoices.json node scripts/sync-build-tracker.mjs
+ *
+ * Optional live QuickBooks pull when a company token is available:
+ *   QBO_ACCESS_TOKEN=... QBO_REALM_ID=... node scripts/sync-build-tracker.mjs
+ *
+ * Giveaway, cap-only, and surcharge-only Shopify orders are skipped.
+ * Records without an email are skipped because lookup requires the order email.
  */
 import { readFileSync } from "node:fs";
 
 const STORE = process.env.SHOPIFY_FLAG_STORE || "bb6223-6f.myshopify.com";
 const TOKEN = process.env.SHOPIFY_ADMIN_TOKEN || "";
 const API = "2025-10";
+const QBO_EXPORT = process.env.QBO_INVOICE_EXPORT || "";
+const QBO_TOKEN = process.env.QBO_ACCESS_TOKEN || "";
+const QBO_REALM = process.env.QBO_REALM_ID || "";
 
 if (!TOKEN) {
   console.error("Missing SHOPIFY_ADMIN_TOKEN with read_orders and write_metaobjects.");
@@ -76,6 +87,30 @@ function seriesOf(title) {
   return "Monoblock";
 }
 
+function grab(label, text) {
+  const match = String(text || "").match(new RegExp(`${label}\\s*:\\s*(.+)`, "i"));
+  return match ? match[1].split("\n")[0].trim() : "";
+}
+
+function fitmentFromText(text) {
+  const front = String(text || "").match(/Front\s*:\s*([^\n|/]+)/i);
+  const rear = String(text || "").match(/Rear\s*:\s*([^\n|/]+)/i);
+  if (front && rear) {
+    return {
+      fitment: `Front ${front[1].trim()} / Rear ${rear[1].trim()}`,
+      front_spec: front[1].trim(),
+      rear_spec: rear[1].trim(),
+    };
+  }
+  return { fitment: "", front_spec: "", rear_spec: "" };
+}
+
+function fieldList(fields) {
+  return Object.entries(fields)
+    .filter(([, value]) => value)
+    .map(([key, value]) => ({ key, value: String(value) }));
+}
+
 function fieldsFromOrder(order) {
   const item = primaryItem(order);
   const attrs = attrMap(order);
@@ -112,9 +147,60 @@ function fieldsFromOrder(order) {
     fields.front_spec = split[1].trim();
     fields.rear_spec = split[2].trim();
   }
-  return Object.entries(fields)
-    .filter(([, value]) => value)
-    .map(([key, value]) => ({ key, value: String(value) }));
+  return fieldList(fields);
+}
+
+function invoiceLines(invoice) {
+  return (invoice.lines || invoice.Line || []).filter((line) => line && (line.description || line.Description || line.item_name));
+}
+
+function invoiceText(invoice) {
+  return invoiceLines(invoice)
+    .map((line) => [line.description || line.Description || "", line.item_name || line.SalesItemLineDetail?.ItemRef?.name || ""].join("\n"))
+    .join("\n");
+}
+
+function invoiceDoc(invoice) {
+  return String(invoice.reference_number || invoice.DocNumber || invoice.doc_number || "").trim();
+}
+
+function invoiceEmail(invoice) {
+  return String(invoice.contact?.email || invoice.BillEmail?.Address || invoice.email || "").trim();
+}
+
+function invoiceDate(invoice) {
+  const raw = invoice.txn_date || invoice.TxnDate || invoice.created_at || "";
+  if (!raw) return "";
+  return raw.includes("T") ? raw : `${raw}T12:00:00Z`;
+}
+
+function fieldsFromInvoice(invoice) {
+  const text = invoiceText(invoice);
+  const firstLine = invoiceLines(invoice)[0] || {};
+  const title = firstLine.item_name || firstLine.SalesItemLineDetail?.ItemRef?.name || firstLine.description || "Forged wheels";
+  const specs = fitmentFromText(text);
+  const display = String(invoice.contact?.display_name || invoice.CustomerRef?.name || "").trim();
+  const firstName = display && !display.includes("@") ? display.split(/\s+/)[0] : "";
+  const balance = invoice.balance_amount ?? invoice.Balance ?? 0;
+  const paid = Number(balance) === 0;
+  const doc = invoiceDoc(invoice);
+  return fieldList({
+    order_number: doc,
+    invoice_number: doc,
+    email: invoiceEmail(invoice),
+    first_name: firstName,
+    started_at: invoiceDate(invoice),
+    product_title: title,
+    design: title,
+    series: seriesOf(`${title} ${text}`),
+    finish: grab("Finish", text) || grab("Face", text),
+    vehicle: grab("Vehicle", text),
+    fitment: specs.fitment,
+    front_spec: specs.front_spec,
+    rear_spec: specs.rear_spec,
+    fulfillment_status: "UNFULFILLED",
+    financial_status: paid ? "PAID" : "PENDING",
+  });
 }
 
 async function fetchOrders() {
@@ -143,8 +229,36 @@ async function fetchOrders() {
   return orders;
 }
 
-async function upsert(order) {
-  const handle = String(order.name || "").replace("#", "").toLowerCase();
+function loadInvoiceExport(path) {
+  const payload = JSON.parse(readFileSync(path, "utf8"));
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload.data)) return payload.data;
+  if (Array.isArray(payload.invoices)) return payload.invoices;
+  if (Array.isArray(payload.QueryResponse?.Invoice)) return payload.QueryResponse.Invoice;
+  throw new Error(`Could not read invoices from ${path}`);
+}
+
+async function fetchQuickBooksInvoices() {
+  if (QBO_EXPORT) return loadInvoiceExport(QBO_EXPORT);
+  if (!QBO_TOKEN || !QBO_REALM) return [];
+  const invoices = [];
+  let start = 1;
+  for (;;) {
+    const query = encodeURIComponent(`select * from Invoice startposition ${start} maxresults 100`);
+    const res = await fetch(
+      `https://quickbooks.api.intuit.com/v3/company/${QBO_REALM}/query?query=${query}&minorversion=75`,
+      { headers: { Authorization: `Bearer ${QBO_TOKEN}`, Accept: "application/json" } }
+    );
+    const payload = await res.json();
+    const page = payload.QueryResponse?.Invoice || [];
+    invoices.push(...page);
+    if (page.length < 100) break;
+    start += 100;
+  }
+  return invoices;
+}
+
+async function upsert(handle, fields) {
   const data = await gql(
     `mutation Upsert($handle: MetaobjectHandleInput!, $metaobject: MetaobjectUpsertInput!) {
       metaobjectUpsert(handle: $handle, metaobject: $metaobject) {
@@ -156,7 +270,7 @@ async function upsert(order) {
       handle: { type: "ff_build_tracker", handle },
       metaobject: {
         capabilities: { publishable: { status: "ACTIVE" } },
-        fields: fieldsFromOrder(order),
+        fields,
       },
     }
   );
@@ -167,10 +281,34 @@ async function upsert(order) {
   return handle;
 }
 
-const orders = (await fetchOrders()).filter((order) => !shouldSkip(order));
-let synced = 0;
-for (const order of orders) {
-  await upsert(order);
-  synced += 1;
+function shopifyHandle(order) {
+  return String(order.name || "").replace("#", "").toLowerCase();
 }
-console.log(`Synced ${synced} build tracker records.`);
+
+const orders = (await fetchOrders()).filter((order) => !shouldSkip(order));
+const usedHandles = new Set();
+let shopifySynced = 0;
+for (const order of orders) {
+  const handle = shopifyHandle(order);
+  await upsert(handle, fieldsFromOrder(order));
+  usedHandles.add(handle);
+  shopifySynced += 1;
+}
+
+const invoices = (await fetchQuickBooksInvoices()).filter((invoice) => invoiceDoc(invoice) && invoiceEmail(invoice));
+let invoiceSynced = 0;
+for (const invoice of invoices) {
+  const doc = invoiceDoc(invoice);
+  const fields = fieldsFromInvoice(invoice);
+  const alias = `inv-${doc}`.toLowerCase().replace(/[^a-z0-9-]/g, "-").slice(0, 255);
+  await upsert(alias, fields);
+  usedHandles.add(alias);
+  const bare = doc.toLowerCase();
+  if (/^[a-z0-9]+$/.test(bare) && !usedHandles.has(bare)) {
+    await upsert(bare, fields);
+    usedHandles.add(bare);
+  }
+  invoiceSynced += 1;
+}
+
+console.log(`Synced ${shopifySynced} Shopify orders and ${invoiceSynced} QuickBooks invoices.`);
